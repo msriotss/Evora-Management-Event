@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type UserRole = 'peserta' | 'organizer' | 'admin';
+export type UserRole = 'peserta' | 'organizer';
 
 export const EvoraHeroMascot: React.FC = () => {
   return (
@@ -113,30 +113,14 @@ export const RoleMascot: React.FC<{ role: UserRole; className?: string }> = ({
     );
   }
 
-  if (role === 'organizer') {
-    return (
-      <svg className={className} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <circle cx="24" cy="24" r="18" fill="#F7891F" />
-        <circle cx="18" cy="23" r="2.2" fill="#0F172A" />
-        <circle cx="30" cy="23" r="2.2" fill="#0F172A" />
-        <path
-          d="M21 28c1.5 1.5 4.5 1.5 6 0"
-          stroke="#0F172A"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
   return (
     <svg className={className} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <path d="M24 6L41 18L35 39H13L7 18L24 6Z" fill="#5460AC" />
-      <circle cx="18" cy="23" r="2.2" fill="#FFF" />
-      <circle cx="30" cy="23" r="2.2" fill="#FFF" />
+      <circle cx="24" cy="24" r="18" fill="#F7891F" />
+      <circle cx="18" cy="23" r="2.2" fill="#0F172A" />
+      <circle cx="30" cy="23" r="2.2" fill="#0F172A" />
       <path
         d="M21 28c1.5 1.5 4.5 1.5 6 0"
-        stroke="#FFF"
+        stroke="#0F172A"
         strokeWidth="1.8"
         strokeLinecap="round"
       />

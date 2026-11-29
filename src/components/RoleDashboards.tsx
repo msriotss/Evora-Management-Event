@@ -8,9 +8,7 @@ import {
   CalendarPlus,
   Ticket,
   BarChart3,
-  ShieldCheck,
   Send,
-  AlertTriangle,
   LogOut,
   Users,
   Download,
@@ -29,8 +27,6 @@ interface RoleDashboardsProps {
   onLogout: () => void;
   onSubmitNewEvent: (ev: EventItem) => void;
   onResubmitEvent: (eventId: string, updatedTitle: string) => void;
-  onAdminApprove: (eventId: string) => void;
-  onAdminReject: (eventId: string, note: string) => void;
   onCheckInOrder: (orderId: string) => void;
   onToggleReminder: (orderId: string) => void;
   onSubmitFeedback: (orderId: string, rating: number, comment: string) => void;
@@ -55,8 +51,6 @@ export const RoleDashboards: React.FC<RoleDashboardsProps> = ({
   onLogout,
   onSubmitNewEvent,
   onResubmitEvent,
-  onAdminApprove,
-  onAdminReject,
   onCheckInOrder,
   onToggleReminder,
   onSubmitFeedback,
@@ -90,8 +84,6 @@ export const RoleDashboards: React.FC<RoleDashboardsProps> = ({
   const [wizardError, setWizardError] = useState<string | null>(null);
 
   const [revisionEditTitles, setRevisionEditTitles] = useState<Record<string, string>>({});
-  const [revisionInputs, setRevisionInputs] = useState<Record<string, string>>({});
-  const [openRevisionBox, setOpenRevisionBox] = useState<string | null>(null);
   const [orgTab, setOrgTab] = useState<'events' | 'checkin' | 'report'>('events');
 
   const handleCreateEventSubmit = () => {
@@ -146,7 +138,7 @@ export const RoleDashboards: React.FC<RoleDashboardsProps> = ({
           speaker: newSpeaker.trim(),
         },
       ],
-      status: 'pending',
+      status: 'published',
     };
 
     onSubmitNewEvent(created);
@@ -182,7 +174,6 @@ export const RoleDashboards: React.FC<RoleDashboardsProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  const pendingEvents = events.filter((e) => e.status === 'pending');
   const publishedEvents = events.filter((e) => e.status === 'published');
   const totalTicketsSold = publishedEvents.reduce(
     (sum, ev) => sum + ev.tiers.reduce((tSum, t) => tSum + t.sold, 0),
@@ -201,9 +192,7 @@ export const RoleDashboards: React.FC<RoleDashboardsProps> = ({
                 <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#377EC0]">
                   {role === 'peserta'
                     ? 'Dashboard Peserta'
-                    : role === 'organizer'
-                    ? 'Dashboard Panitia (Organizer)'
-                    : 'Dashboard Admin Platform'}
+                    : 'Dashboard Panitia (Organizer)'}
                 </p>
                 <h2 className="font-pixel text-2xl sm:text-3xl text-slate-900">
                   Halo, {currentUser.name}
@@ -218,7 +207,7 @@ export const RoleDashboards: React.FC<RoleDashboardsProps> = ({
               </span>
 
               <div className="inline-flex p-1 bg-[#E8F5FA] rounded-xl">
-                {(['peserta', 'organizer', 'admin'] as UserRole[]).map((r) => (
+                {(['peserta', 'organizer'] as UserRole[]).map((r) => (
                   <button
                     key={r}
                     type="button"
@@ -229,7 +218,7 @@ export const RoleDashboards: React.FC<RoleDashboardsProps> = ({
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    {r === 'peserta' ? 'Peserta' : r === 'organizer' ? 'Panitia' : 'Admin'}
+                    {r === 'peserta' ? 'Peserta' : 'Panitia'}
                   </button>
                 ))}
               </div>
@@ -734,7 +723,7 @@ export const RoleDashboards: React.FC<RoleDashboardsProps> = ({
                         className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#377EC0] hover:bg-[#5460AC] text-white text-xs font-extrabold cursor-pointer"
                       >
                         <Send className="w-3.5 h-3.5" />
-                        Ajukan ke Admin (+1 Streak)
+                        Terbitkan Event (+1 Streak)
                       </button>
                     )}
                   </div>
@@ -783,9 +772,8 @@ export const RoleDashboards: React.FC<RoleDashboardsProps> = ({
 
                         {ev.status === 'revision' && (
                           <div className="p-3.5 rounded-2xl bg-[#F04F52]/10 border border-[#F04F52]/30 space-y-2">
-                            <p className="text-xs font-extrabold text-[#F04F52] flex items-center gap-1.5">
-                              <AlertTriangle className="w-3.5 h-3.5" />
-                              Catatan Revisi Admin: {ev.revisionNote}
+                            <p className="text-xs font-extrabold text-[#F04F52]">
+                              Catatan Revisi: {ev.revisionNote}
                             </p>
                             <div className="flex gap-2">
                               <input
@@ -884,103 +872,6 @@ export const RoleDashboards: React.FC<RoleDashboardsProps> = ({
             </div>
           )}
 
-          {/* ================= ADMIN PLATFORM DASHBOARD ================= */}
-          {role === 'admin' && (
-            <div className="pt-6 space-y-6">
-              <div>
-                <h3 className="font-pixel text-xl text-slate-900">
-                  Review Pengajuan Event Panitia
-                </h3>
-                <p className="text-xs font-bold text-slate-500">
-                  Setujui pengajuan untuk mempublikasikan event ke Google Maps & katalog, atau kirim catatan revisi ke panitia.
-                </p>
-              </div>
-
-              {pendingEvents.length === 0 ? (
-                <div className="p-8 rounded-3xl bg-[#E8F5FA] text-center space-y-2">
-                  <ShieldCheck className="w-8 h-8 text-[#377EC0] mx-auto" />
-                  <p className="text-sm font-extrabold text-slate-800">
-                    Semua pengajuan event sudah direview!
-                  </p>
-                  <p className="text-xs font-bold text-slate-500">
-                    Coba beralih ke peran Panitia dan ajukan event baru untuk melihatnya masuk di sini.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {pendingEvents.map((ev) => (
-                    <div
-                      key={ev.id}
-                      className="p-5 rounded-3xl bg-[#E8F5FA]/70 border border-[#9FD2D6] space-y-3"
-                    >
-                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div>
-                          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#377EC0]">
-                            {ev.category} · {ev.city} · {ev.dateLabel}
-                          </p>
-                          <h4 className="font-pixel text-xl text-slate-900 mt-0.5">
-                            {ev.title}
-                          </h4>
-                          <p className="text-xs font-bold text-slate-600 mt-1">
-                            Panitia: <strong>{ev.organizerName}</strong> · Lokasi: {ev.venue}
-                          </p>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setOpenRevisionBox((prev) => (prev === ev.id ? null : ev.id))
-                            }
-                            className="px-4 py-2.5 rounded-xl bg-[#FBDF54] hover:bg-[#F7891F] hover:text-white text-slate-900 text-xs font-extrabold cursor-pointer transition-colors"
-                          >
-                            Kirim Revisi
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onAdminApprove(ev.id)}
-                            className="px-4 py-2.5 rounded-xl bg-[#377EC0] hover:bg-[#5460AC] text-white text-xs font-extrabold shadow-sm cursor-pointer"
-                          >
-                            Publikasikan ke Katalog
-                          </button>
-                        </div>
-                      </div>
-
-                      {openRevisionBox === ev.id && (
-                        <div className="flex flex-col sm:flex-row gap-2 pt-2">
-                          <input
-                            type="text"
-                            value={revisionInputs[ev.id] || ''}
-                            onChange={(e) =>
-                              setRevisionInputs((prev) => ({
-                                ...prev,
-                                [ev.id]: e.target.value,
-                              }))
-                            }
-                            placeholder="Tulis catatan revisi (misal: lengkapi detail rundown)"
-                            className="flex-1 px-3.5 py-2 text-xs font-bold bg-white rounded-xl border border-[#F7891F]/50 focus:outline-none focus:border-[#F7891F]"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const note =
-                                revisionInputs[ev.id]?.trim() ||
-                                'Mohon lengkapi detail jadwal dan lokasi acara.';
-                              onAdminReject(ev.id, note);
-                              setOpenRevisionBox(null);
-                            }}
-                            className="px-4 py-2 rounded-xl bg-[#F04F52] text-white text-xs font-extrabold cursor-pointer"
-                          >
-                            Kirim Catatan Revisi
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </div>
     </section>

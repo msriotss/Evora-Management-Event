@@ -13,12 +13,15 @@ import {
 import { signInWithPopup, signInWithRedirect } from 'firebase/auth';
 import { auth, googleAuthProvider } from '../lib/firebase';
 import {
+  AuthApiError,
   BroadcastEmailInfo,
   PENDING_GOOGLE_ROLE_KEY,
-  parseJsonResponse,
+  loginWithEvoraAuth,
+  registerWithEvoraAuth,
   syncGoogleTokenWithServer,
 } from '../lib/auth-client';
 import { PeekingMascots, RoleMascot, UserRole } from './EvoraMascots';
+import { EvoraLogo } from './EvoraLogo';
 import { AvatarConfig, UserAccount } from '../types/evora';
 
 export type { BroadcastEmailInfo };
@@ -94,7 +97,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       const cred = await signInWithPopup(auth, googleAuthProvider);
       const idToken = await cred.user.getIdToken();
-      const synced = await syncGoogleTokenWithServer({ idToken, role });
+      const synced = await syncGoogleTokenWithServer({
+        idToken,
+        role,
+        firebaseUser: cred.user,
+      });
       onAuthenticated({
         user: synced.user,
         token: synced.token,
@@ -167,52 +174,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setError(null);
     setShowNewTabHelp(false);
     setShowSwitchToLogin(false);
+    setUnauthorizedHost(null);
     setLoading(true);
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
     try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          email: email.trim(),
-          password,
-          role,
-        }),
-      });
-      const parsed = await parseJsonResponse<{
-        user?: UserAccount;
-        token?: string;
-        avatarConfig?: AvatarConfig | null;
-        error?: string;
-      }>(res);
-
-      if (!parsed.ok || !parsed.data?.user || !parsed.data?.token) {
-        setError(
-          parsed.data?.error ||
-            (parsed.status >= 500 || parsed.status === 404
-              ? `Server login belum siap (HTTP ${parsed.status}). Pastikan server EVORA aktif.`
-              : 'Email atau kata sandi salah.')
-        );
-        return;
-      }
-
+      const result = await loginWithEvoraAuth({ email, password, role });
       onAuthenticated({
-        user: parsed.data.user,
-        token: parsed.data.token,
-        avatarConfig: parsed.data.avatarConfig ?? null,
+        user: result.user,
+        token: result.token,
+        avatarConfig: result.avatarConfig,
         broadcastEmail: null,
       });
     } catch (err: unknown) {
       const isTimeout = err instanceof DOMException && err.name === 'AbortError';
-      setError(
-        isTimeout
-          ? 'Permintaan masuk melebihi batas waktu. Coba lagi sebentar.'
-          : 'Tidak dapat terhubung ke server autentikasi. Coba lagi sebentar.'
-      );
+      if (isTimeout) {
+        setError('Permintaan masuk melebihi batas waktu. Coba lagi sebentar.');
+      } else if (err instanceof Error && err.message) {
+        setError(err.message);
+      } else {
+        setError('Tidak dapat terhubung ke server autentikasi. Coba lagi sebentar.');
+      }
     } finally {
-      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   };
@@ -236,58 +217,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setError(null);
     setShowNewTabHelp(false);
     setShowSwitchToLogin(false);
+    setUnauthorizedHost(null);
     setLoading(true);
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 25000);
     try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          password,
-          role,
-        }),
-      });
-      const parsed = await parseJsonResponse<{
-        ok?: boolean;
-        token?: string;
-        user?: UserAccount;
-        avatarConfig?: AvatarConfig | null;
-        broadcastEmail?: BroadcastEmailInfo | null;
-        error?: string;
-      }>(res);
-
-      if (!parsed.ok || !parsed.data?.ok || !parsed.data?.user || !parsed.data?.token) {
-        if (parsed.status === 409) {
-          setShowSwitchToLogin(true);
-        }
-        setError(
-          parsed.data?.error ||
-            (parsed.status >= 500 || parsed.status === 404
-              ? `Server pendaftaran belum siap (HTTP ${parsed.status}). Pastikan server EVORA aktif.`
-              : 'Gagal mendaftarkan akun.')
-        );
-        return;
-      }
-
+      const result = await registerWithEvoraAuth({ name, email, password, role });
       onAuthenticated({
-        user: parsed.data.user,
-        token: parsed.data.token,
-        avatarConfig: parsed.data.avatarConfig ?? null,
-        broadcastEmail: parsed.data.broadcastEmail ?? null,
+        user: result.user,
+        token: result.token,
+        avatarConfig: result.avatarConfig,
+        broadcastEmail: result.broadcastEmail,
       });
     } catch (err: unknown) {
       const isTimeout = err instanceof DOMException && err.name === 'AbortError';
-      setError(
-        isTimeout
-          ? 'Permintaan pendaftaran melebihi batas waktu. Coba lagi sebentar.'
-          : 'Gagal terhubung ke server pendaftaran.'
-      );
+      if (isTimeout) {
+        setError('Permintaan pendaftaran melebihi batas waktu. Coba lagi sebentar.');
+      } else if (err instanceof AuthApiError) {
+        if (err.status === 409) {
+          setShowSwitchToLogin(true);
+        }
+        setError(err.message);
+      } else if (err instanceof Error && err.message) {
+        setError(err.message);
+      } else {
+        setError('Gagal terhubung ke server pendaftaran.');
+      }
     } finally {
-      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   };
@@ -310,14 +264,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </button>
 
         <div className="flex flex-col items-center text-center mb-4">
-          <img
-            src="/evora-logo.png"
-            alt="Logo EVORA"
-            id="auth-modal-title"
-            className="h-14 w-auto object-contain mb-1.5"
-          />
+          <div id="auth-modal-title" className="mb-1.5">
+            <EvoraLogo size="md" />
+          </div>
           <p className="text-xs text-slate-500 font-bold">
-            Daftar Manual & Masuk Akun EVORA
+            Sign In & Sign Up Akun EVORA
           </p>
         </div>
 
@@ -325,16 +276,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <p className="text-[11px] font-extrabold text-slate-500 text-center mb-2">
             {step === 'register' ? 'Daftar sebagai:' : 'Masuk sebagai:'}
           </p>
-          <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#E8F5FA] rounded-2xl">
-            {(['peserta', 'organizer', 'admin'] as UserRole[]).map((r) => {
-              const label =
-                r === 'peserta' ? 'Peserta' : r === 'organizer' ? 'Panitia' : 'Admin';
+          <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#E8F5FA] rounded-2xl">
+            {(['peserta', 'organizer'] as UserRole[]).map((r) => {
+              const label = r === 'peserta' ? 'Peserta' : 'Panitia';
               return (
                 <button
                   key={r}
                   type="button"
                   onClick={() => setRole(r)}
-                  className={`py-2 px-2 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                     role === r
                       ? 'bg-white text-[#377EC0] shadow-sm'
                       : 'text-slate-600 hover:text-slate-900'
@@ -481,10 +431,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <form onSubmit={handleRegisterSubmit} className="space-y-3">
             <h3 className="font-pixel text-lg text-slate-900 text-center">
               {role === 'organizer'
-                ? 'Registrasi Akun Panitia'
-                : role === 'admin'
-                ? 'Registrasi Admin Platform'
-                : 'Daftar Akun Baru EVORA'}
+                ? 'Sign Up Panitia EVORA'
+                : 'Sign Up Akun Baru EVORA'}
             </h3>
 
             <input

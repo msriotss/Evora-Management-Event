@@ -10,8 +10,13 @@ import {
   LogIn,
   Save,
   DoorOpen,
+  Hand,
+  Camera,
+  PartyPopper,
+  Zap,
+  Smile,
 } from 'lucide-react';
-import { AvatarConfig, UserAccount } from '../types/evora';
+import { AvatarConfig, AvatarPose, UserAccount } from '../types/evora';
 import { AVATAR_PALETTES, INITIAL_AVATAR } from '../data/initialData';
 import { ChibiAvatar } from './ChibiAvatar';
 
@@ -352,11 +357,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const [shoeColor, setShoeColor] = useState<string>(avatar.shoeColor);
 
   // Wardrobe door animation & expressive bubble states
+  const [pose, setPose] = useState<AvatarPose>('idle');
+  const [cameraFlashActive, setCameraFlashActive] = useState<boolean>(false);
   const [doorsClosed, setDoorsClosed] = useState<boolean>(true);
   const [doorStatusText, setDoorStatusText] = useState<string>('Membuka Lemari...');
   const [isSavingDoors, setIsSavingDoors] = useState<boolean>(false);
   const [isExpressing, setIsExpressing] = useState<boolean>(false);
-  const [bubbleText, setBubbleText] = useState<string>('Hai! Ayo ganti gaya di kamar~');
+  const [bubbleText, setBubbleText] = useState<string>('Hai! Ketuk aku atau pilih gaya~');
   const [bubbleKey, setBubbleKey] = useState<number>(1);
   const [iconSavedFlash, setIconSavedFlash] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -427,6 +434,34 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     expressTimeoutRef.current = window.setTimeout(() => {
       setIsExpressing(false);
     }, 900);
+  };
+
+  const POSE_REACTIONS: Record<AvatarPose, string> = {
+    idle: 'Siap tampil rapi di EVORA!',
+    wave: 'Halo teman event! Apa kabar?',
+    camera: 'Cekrek! Momen seru terekam!',
+    cheer: 'Yeay! Semangat panitia & peserta!',
+    jump: 'Lompat tinggi! Ayo ikut event!',
+  };
+
+  const selectInteractivePose = (nextPose: AvatarPose) => {
+    setPose(nextPose);
+    triggerReaction(POSE_REACTIONS[nextPose]);
+    if (nextPose === 'camera') {
+      setCameraFlashActive(true);
+      window.setTimeout(() => setCameraFlashActive(false), 380);
+    }
+  };
+
+  const handleAvatarTap = () => {
+    if (!currentUser) {
+      onOpenAuth();
+      return;
+    }
+    const order: AvatarPose[] = ['wave', 'camera', 'cheer', 'jump', 'idle'];
+    const idx = order.indexOf(pose);
+    const next = order[(idx + 1) % order.length];
+    selectInteractivePose(next);
   };
 
   const applyAllElements = (cfg: AvatarConfig) => {
@@ -508,10 +543,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       hairStyle: pick([
         'poni',
         'bob',
+        'round-bob',
         'pigtails',
+        'braids',
+        'half-up',
         'bun',
         'parted',
         'short',
+        'shaggy-boy',
         'side-swept',
         'curly-afro',
         'wavy-long',
@@ -521,7 +560,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       eyeStyle: pick([
         'sparkle',
         'big',
+        'wide-cute',
         'chill',
+        'half-lid',
         'lashes',
         'cat',
         'happy',
@@ -533,15 +574,42 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       eyebrowStyle: pick(['soft', 'thick', 'raised', 'flat'] as const),
       eyebrowColor: nextHairColor,
       noseStyle: pick(['triangle', 'button', 'tiny'] as const),
-      mouthStyle: pick(['smile', 'grin', 'surprised', 'cat', 'cool', 'cheer', 'pout', 'tongue'] as const),
+      mouthStyle: pick([
+        'smile',
+        'sweet-smile',
+        'grin',
+        'surprised',
+        'cat',
+        'cat-wink',
+        'cool',
+        'cheer',
+        'pout',
+        'tongue',
+      ] as const),
       makeupStyle: pick(['none', 'blush-pink', 'blush-peach', 'freckles', 'pastel-shadow'] as const),
-      shirtStyle: pick(['tee', 'ribbon-uniform', 'collar', 'dress', 'aloha', 'hoodie', 'overall'] as const),
+      shirtStyle: pick([
+        'tee',
+        'ribbon-uniform',
+        'sailor-double',
+        'collar',
+        'dress',
+        'apron-dress',
+        'striped-coat',
+        'checkered-vest',
+        'flannel-waist',
+        'pinafore',
+        'aloha',
+        'hoodie',
+        'overall',
+      ] as const),
       shirtColor: pick(AVATAR_PALETTES.outfit).hex,
       jacketStyle: pick([
         'none',
         'almet-unj',
         'jas-pr',
         'cardigan',
+        'coat-long',
+        'flannel-open',
         'denim',
         'varsity',
         'blazer',
@@ -549,12 +617,22 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         'parka',
       ] as const),
       jacketColor: pick(AVATAR_PALETTES.outfit).hex,
-      shoeStyle: pick(['sneakers', 'loafers', 'maryjane', 'boots'] as const),
+      shoeStyle: pick([
+        'sneakers',
+        'high-tops',
+        'loafers',
+        'maryjane',
+        'ribbon-flats',
+        'boots',
+        'ankle-boots',
+      ] as const),
       shoeColor: pick(AVATAR_PALETTES.outfit).hex,
       accessory: pick([
         'none',
         'flower-crown',
+        'sun-hat',
         'glasses',
+        'round-glasses',
         'cap',
         'headphones',
         'ribbon-bow',
@@ -562,6 +640,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         'cat-ears',
         'star-clip',
         'sunglasses',
+        'backpack',
       ] as const),
     };
     applyAllElements(randomized);
@@ -779,11 +858,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 <UserCheck className="w-4 h-4 text-[#12BAAA]" />
                 <span>
                   {currentUser.email} ·{' '}
-                  {currentUser.role === 'organizer'
-                    ? 'Panitia'
-                    : currentUser.role === 'admin'
-                    ? 'Admin'
-                    : 'Peserta'}
+                  {currentUser.role === 'organizer' ? 'Panitia' : 'Peserta'}
                 </span>
               </div>
             ) : (
@@ -850,24 +925,31 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   </div>
                 )}
 
-                {/* Lively Swaying & Expressive Chibi Avatar (Bald & Faceless when NOT signed in) */}
-                <div className="relative z-10 pb-3 pt-1 flex items-center justify-center">
+                {/* Interactive Clickable Chibi Avatar */}
+                <button
+                  type="button"
+                  onClick={handleAvatarTap}
+                  aria-label="Ketuk avatar untuk berganti pose ekspresif"
+                  className="relative z-10 pb-3 pt-1 flex items-center justify-center cursor-pointer group focus:outline-none"
+                >
                   <ChibiAvatar
                     ref={svgRef}
                     config={composedAvatar}
                     mode={previewMode}
+                    pose={currentUser ? pose : 'idle'}
                     softShadow
                     animateIdle={!doorsClosed}
                     isExpressing={currentUser ? isExpressing : false}
+                    cameraFlashActive={cameraFlashActive}
                     emptyProfile={!currentUser}
                     className={
                       previewMode === 'head'
-                        ? 'w-44 h-44 transition-all duration-300'
-                        : 'w-48 h-60 transition-all duration-300'
+                        ? 'w-44 h-44 transition-all duration-300 group-hover:scale-[1.03]'
+                        : 'w-48 h-60 transition-all duration-300 group-hover:scale-[1.03]'
                     }
-                    title={currentUser ? 'Avatar Kustom EVORA' : 'Profil Kosong EVORA'}
+                    title={currentUser ? 'Ketuk untuk ganti pose avatar' : 'Profil Kosong EVORA'}
                   />
-                </div>
+                </button>
 
                 {/* Animated Twin Aesthetic Shaker Wardrobe Doors Overlay (Open on Enter, Close on Save) */}
                 <div
@@ -942,6 +1024,38 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   )}
                 </div>
               </div>
+
+              {/* Interactive Pose Toolbar */}
+              {currentUser && (
+                <div className="flex items-center justify-between gap-1.5 bg-[#F4F9FD] rounded-2xl p-1.5 border border-[#9FD2D6]/60">
+                  {(
+                    [
+                      { id: 'idle', label: 'Diam', Icon: Smile },
+                      { id: 'wave', label: 'Sapa', Icon: Hand },
+                      { id: 'camera', label: 'Kamera', Icon: Camera },
+                      { id: 'cheer', label: 'Sorak', Icon: PartyPopper },
+                      { id: 'jump', label: 'Lompat', Icon: Zap },
+                    ] as const
+                  ).map(({ id, label, Icon }) => {
+                    const active = pose === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => selectInteractivePose(id)}
+                        className={`flex-1 min-h-[38px] px-1.5 py-1.5 rounded-xl text-[11px] font-extrabold inline-flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#377EC0] text-white shadow-sm'
+                            : 'text-slate-600 hover:bg-white'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                        <span className="hidden sm:inline">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               {/* Primary Save & Wardrobe Actions */}
               <div className="grid grid-cols-2 gap-2.5">
@@ -1196,7 +1310,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             {selectedCategory === 'mata' && (
               <div className="space-y-6">
                 {renderVisualChoiceGrid(
-                  'Bentuk Mata (9 Pilihan)',
+                  'Bentuk Mata (11 Pilihan)',
                   'eyeStyle',
                   eyeStyle,
                   (val) => {
@@ -1206,11 +1320,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   'head',
                   [
                     { value: 'sparkle', label: 'Berbinar' },
+                    { value: 'wide-cute', label: 'Lebar Imut' },
                     { value: 'big', label: 'Bulat Besar' },
                     { value: 'starry', label: 'Bintang' },
                     { value: 'lashes', label: 'Lentik' },
                     { value: 'cat', label: 'Mata Kucing' },
                     { value: 'wink', label: 'Kedip' },
+                    { value: 'half-lid', label: 'Sayu Kalem' },
                     { value: 'chill', label: 'Santai' },
                     { value: 'sleepy', label: 'Mengantuk' },
                     { value: 'happy', label: 'Ceria' },
@@ -1249,7 +1365,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             {selectedCategory === 'mulut' && (
               <div className="space-y-6">
                 {renderVisualChoiceGrid(
-                  'Bentuk Mulut (8 Pilihan)',
+                  'Bentuk Mulut (10 Pilihan)',
                   'mouthStyle',
                   mouthStyle,
                   (val) => {
@@ -1259,9 +1375,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   'head',
                   [
                     { value: 'smile', label: 'Senyum' },
+                    { value: 'sweet-smile', label: 'Senyum Manis' },
                     { value: 'grin', label: 'Tertawa' },
                     { value: 'cheer', label: 'Gembira' },
                     { value: 'cat', label: 'Kucing (:3)' },
+                    { value: 'cat-wink', label: 'Kucing Pipi' },
                     { value: 'tongue', label: 'Melet Lucu' },
                     { value: 'surprised', label: 'Kaget (o)' },
                     { value: 'pout', label: 'Cemberut' },
@@ -1275,7 +1393,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             {selectedCategory === 'rambut' && (
               <div className="space-y-6">
                 {renderVisualChoiceGrid(
-                  'Model Rambut (10 Pilihan)',
+                  'Model Rambut (14 Pilihan)',
                   'hairStyle',
                   hairStyle,
                   (val) => {
@@ -1285,14 +1403,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   'head',
                   [
                     { value: 'bob', label: 'Bob Rapi' },
+                    { value: 'round-bob', label: 'Bob Bulat' },
                     { value: 'side-swept', label: 'Belah Samping' },
                     { value: 'poni', label: 'Panjang Poni' },
+                    { value: 'half-up', label: 'Pita Setengah' },
                     { value: 'pigtails', label: 'Kuncir Tinggi' },
+                    { value: 'braids', label: 'Kepang Dua' },
                     { value: 'twintails-low', label: 'Kuncir Bawah' },
                     { value: 'bun', label: 'Cepol Atas' },
                     { value: 'parted', label: 'Gelombang' },
                     { value: 'wavy-long', label: 'Panjang Ikal' },
-                    { value: 'short', label: 'Pendek Shaggy' },
+                    { value: 'shaggy-boy', label: 'Layer Pendek' },
+                    { value: 'short', label: 'Pendek Rapi' },
                     { value: 'curly-afro', label: 'Keriting Lucu' },
                   ]
                 )}
@@ -1308,7 +1430,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             {selectedCategory === 'aksesoris' && (
               <div className="space-y-6">
                 {renderVisualChoiceGrid(
-                  'Aksesoris (10 Pilihan)',
+                  'Aksesoris (13 Pilihan)',
                   'accessory',
                   accessory,
                   (val) => {
@@ -1319,6 +1441,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   [
                     { value: 'none', label: 'Polos' },
                     { value: 'flower-crown', label: 'Mahkota Bunga' },
+                    { value: 'sun-hat', label: 'Topi Pantai' },
+                    { value: 'round-glasses', label: 'Kacamata Bulat' },
                     { value: 'glasses', label: 'Kacamata' },
                     { value: 'sunglasses', label: 'Kacamata Hitam' },
                     { value: 'cap', label: 'Topi Panitia' },
@@ -1327,6 +1451,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                     { value: 'headphones', label: 'Headphone' },
                     { value: 'ribbon-bow', label: 'Pita Besar' },
                     { value: 'star-clip', label: 'Jepit Bintang' },
+                    { value: 'backpack', label: 'Tas Ransel' },
                   ]
                 )}
               </div>
@@ -1396,7 +1521,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 </div>
 
                 {renderVisualChoiceGrid(
-                  'Model Baju (7 Pilihan)',
+                  'Model Baju (13 Pilihan)',
                   'shirtStyle',
                   shirtStyle,
                   (val) => {
@@ -1405,6 +1530,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   },
                   'torso',
                   [
+                    { value: 'sailor-double', label: 'Seragam Kancing' },
+                    { value: 'apron-dress', label: 'Gaun Celemek' },
+                    { value: 'striped-coat', label: 'Mantel Garis' },
+                    { value: 'checkered-vest', label: 'Rompi Kotak' },
+                    { value: 'flannel-waist', label: 'Kaos + Flanel' },
+                    { value: 'pinafore', label: 'Gaun Pinafore' },
                     { value: 'ribbon-uniform', label: 'Seragam Pita' },
                     { value: 'aloha', label: 'Kemeja Aloha' },
                     { value: 'tee', label: 'Kaos Event' },
@@ -1421,7 +1552,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 })}
 
                 {renderVisualChoiceGrid(
-                  'Jaket & Luaran (9 Pilihan)',
+                  'Jaket & Luaran (11 Pilihan)',
                   'jacketStyle',
                   jacketStyle,
                   (val) => {
@@ -1441,6 +1572,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                     { value: 'none', label: 'Tanpa Jaket' },
                     { value: 'almet-unj', label: 'Almet UNJ' },
                     { value: 'jas-pr', label: 'Jas PR PRDC' },
+                    { value: 'coat-long', label: 'Mantel Panjang' },
+                    { value: 'flannel-open', label: 'Flanel Buka' },
                     { value: 'cardigan', label: 'Kardigan' },
                     { value: 'blazer', label: 'Blazer' },
                     { value: 'sweater-vest', label: 'Rompi Rajut' },
@@ -1458,7 +1591,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   })}
 
                 {renderVisualChoiceGrid(
-                  'Model Sepatu',
+                  'Model Sepatu (7 Pilihan)',
                   'shoeStyle',
                   shoeStyle,
                   (val) => {
@@ -1468,8 +1601,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   'shoes',
                   [
                     { value: 'sneakers', label: 'Sneakers' },
+                    { value: 'high-tops', label: 'High-Tops' },
                     { value: 'loafers', label: 'Loafers' },
                     { value: 'maryjane', label: 'Mary Jane' },
+                    { value: 'ribbon-flats', label: 'Flat Pita' },
+                    { value: 'ankle-boots', label: 'Ankle Boots' },
                     { value: 'boots', label: 'Boots' },
                   ]
                 )}

@@ -1,9 +1,10 @@
 import React, { forwardRef, useId } from 'react';
-import { AvatarConfig } from '../types/evora';
+import { AvatarConfig, AvatarPose } from '../types/evora';
 
 interface ChibiAvatarProps {
   config: AvatarConfig;
   mode?: 'full' | 'head' | 'torso' | 'shoes';
+  pose?: AvatarPose;
   softShadow?: boolean;
   animateIdle?: boolean;
   isExpressing?: boolean;
@@ -29,6 +30,7 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
     {
       config,
       mode = 'full',
+      pose = 'idle',
       softShadow = true,
       animateIdle = false,
       isExpressing = false,
@@ -49,6 +51,11 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
     const shirtShade = shadeHex(config.shirtColor, -20);
     const jacketShade = shadeHex(config.jacketColor, -24);
     const shoeShade = shadeHex(config.shoeColor, -26);
+
+    const isCameraPose = holdingCamera || pose === 'camera';
+    const isWavePose = pose === 'wave' || (isExpressing && pose === 'idle');
+    const isCheerPose = pose === 'cheer';
+    const isJumpPose = pose === 'jump';
 
     const viewBox =
       mode === 'head'
@@ -124,6 +131,13 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
               fill={hairShade}
             />
           );
+        case 'round-bob':
+          return (
+            <path
+              d="M50 112 C48 44, 192 44, 190 112 C194 146, 184 166, 162 162 L78 162 C56 166, 46 146, 50 112 Z"
+              fill={hairShade}
+            />
+          );
         case 'pigtails':
           return (
             <g>
@@ -141,6 +155,61 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
               />
               <circle cx="57" cy="92" r="7" fill="#F04F52" />
               <circle cx="183" cy="92" r="7" fill="#F04F52" />
+            </g>
+          );
+        case 'braids':
+          return (
+            <g>
+              {/* Left & right braided tails */}
+              {[
+                { cx: 56, cy: 128 },
+                { cx: 50, cy: 144 },
+                { cx: 45, cy: 160 },
+              ].map((b, i) => (
+                <circle
+                  key={`lb-${i}`}
+                  cx={b.cx}
+                  cy={b.cy}
+                  r={10 - i}
+                  fill={config.hairColor}
+                  stroke={hairShade}
+                  strokeWidth="1.8"
+                />
+              ))}
+              {[
+                { cx: 184, cy: 128 },
+                { cx: 190, cy: 144 },
+                { cx: 195, cy: 160 },
+              ].map((b, i) => (
+                <circle
+                  key={`rb-${i}`}
+                  cx={b.cx}
+                  cy={b.cy}
+                  r={10 - i}
+                  fill={config.hairColor}
+                  stroke={hairShade}
+                  strokeWidth="1.8"
+                />
+              ))}
+              <ellipse cx="43" cy="171" rx="6" ry="8" fill={config.hairColor} stroke={hairShade} strokeWidth="1.6" />
+              <ellipse cx="197" cy="171" rx="6" ry="8" fill={config.hairColor} stroke={hairShade} strokeWidth="1.6" />
+              <circle cx="44" cy="164" r="4" fill="#12BAAA" />
+              <circle cx="196" cy="164" r="4" fill="#12BAAA" />
+            </g>
+          );
+        case 'half-up':
+          return (
+            <g>
+              <path
+                d="M52 108 C50 46, 190 46, 188 108 L190 176 C182 184, 166 178, 160 164 L80 164 C74 178, 58 184, 50 176 Z"
+                fill={hairShade}
+              />
+              {/* Pastel bow at crown */}
+              <g transform="translate(120, 48)">
+                <ellipse cx="-12" cy="0" rx="10" ry="7" fill="#9FD2D6" stroke="#377EC0" strokeWidth="1.5" />
+                <ellipse cx="12" cy="0" rx="10" ry="7" fill="#9FD2D6" stroke="#377EC0" strokeWidth="1.5" />
+                <circle cx="0" cy="0" r="5" fill="#FBDF54" />
+              </g>
             </g>
           );
         case 'twintails-low':
@@ -202,6 +271,7 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
               fill={hairShade}
             />
           );
+        case 'shaggy-boy':
         case 'short':
         default:
           return <ellipse cx="120" cy="94" rx="64" ry="48" fill={hairShade} />;
@@ -228,6 +298,36 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
                 fill={config.hairColor}
               />
               <path d="M84 62 Q120 50 156 62" stroke={hairLight} strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.6" />
+            </g>
+          );
+        case 'round-bob':
+          return (
+            <g>
+              <path
+                d="M52 114 C52 44, 188 44, 188 114 C190 144, 178 158, 168 152 C168 124, 164 102, 152 96 L142 103 L134 95 L120 102 L106 95 L98 103 L88 96 C76 102, 72 124, 72 152 C62 158, 50 144, 52 114 Z"
+                fill={config.hairColor}
+              />
+              <path d="M86 62 Q120 50 154 62" stroke={hairLight} strokeWidth="4.5" strokeLinecap="round" fill="none" opacity="0.65" />
+            </g>
+          );
+        case 'braids':
+          return (
+            <g>
+              <path
+                d="M58 106 C58 46, 182 46, 182 106 L168 96 L154 104 L138 92 L120 102 L102 92 L86 104 L72 96 Z"
+                fill={config.hairColor}
+              />
+              <path d="M88 64 Q120 54 152 64" stroke={hairLight} strokeWidth="3.5" strokeLinecap="round" fill="none" opacity="0.6" />
+            </g>
+          );
+        case 'half-up':
+          return (
+            <g>
+              <path
+                d="M54 110 C56 44, 184 44, 186 110 C184 134, 176 146, 168 142 C166 118, 162 100, 146 92 C132 102, 108 102, 94 92 C78 100, 74 118, 72 142 C64 146, 56 134, 54 110 Z"
+                fill={config.hairColor}
+              />
+              <path d="M88 62 Q120 52 152 62" stroke={hairLight} strokeWidth="3.5" strokeLinecap="round" fill="none" opacity="0.6" />
             </g>
           );
         case 'pigtails':
@@ -282,6 +382,16 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
               <circle cx="164" cy="84" r="14" />
               <circle cx="104" cy="54" r="8" fill={hairLight} opacity="0.45" />
               <circle cx="136" cy="54" r="7" fill={hairLight} opacity="0.4" />
+            </g>
+          );
+        case 'shaggy-boy':
+          return (
+            <g>
+              <path
+                d="M56 108 C56 46, 184 46, 184 108 L172 95 L162 108 L148 92 L134 106 L120 88 L106 106 L92 92 L78 108 L68 95 Z"
+                fill={config.hairColor}
+              />
+              <path d="M86 64 Q120 52 154 64" stroke={hairLight} strokeWidth="3.8" strokeLinecap="round" fill="none" opacity="0.6" />
             </g>
           );
         case 'short':
@@ -368,21 +478,37 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
         );
       }
 
-      if (config.eyeStyle === 'chill' || config.eyeStyle === 'sleepy') {
-        const lidDrop = config.eyeStyle === 'sleepy' ? 2 : -1;
+      if (config.eyeStyle === 'chill' || config.eyeStyle === 'sleepy' || config.eyeStyle === 'half-lid') {
+        const lidDrop = config.eyeStyle === 'sleepy' ? 2 : config.eyeStyle === 'half-lid' ? 0 : -1;
         return (
           <g>
             {[leftX, rightX].map((cx, i) => (
               <g key={i}>
-                <ellipse cx={cx} cy={eyeY + 2} rx="11.5" ry="11" fill="#FFFFFF" stroke="#232329" strokeWidth="2" />
+                <ellipse cx={cx} cy={eyeY + 2} rx="11.5" ry="11.5" fill="#FFFFFF" stroke="#232329" strokeWidth="2" />
                 <circle cx={cx} cy={eyeY + 3} r="7.5" fill={config.eyeColor} />
                 <circle cx={cx} cy={eyeY + 3} r="3.8" fill="#1F2937" />
-                <circle cx={cx - 2.5} cy={eyeY + 0.5} r="2" fill="#FFFFFF" />
+                <circle cx={cx - 2.5} cy={eyeY + 0.5} r="2.1" fill="#FFFFFF" />
                 <path
                   d={`M${cx - 12} ${eyeY + lidDrop} L${cx + 12} ${eyeY + lidDrop} C${cx + 12} ${eyeY - 12}, ${cx - 12} ${eyeY - 12}, ${cx - 12} ${eyeY + lidDrop} Z`}
                   fill={skinShade}
                 />
                 <line x1={cx - 12} y1={eyeY + lidDrop} x2={cx + 12} y2={eyeY + lidDrop} stroke="#232329" strokeWidth="2.6" strokeLinecap="round" />
+              </g>
+            ))}
+          </g>
+        );
+      }
+
+      if (config.eyeStyle === 'wide-cute') {
+        return (
+          <g>
+            {[leftX, rightX].map((cx, idx) => (
+              <g key={idx}>
+                <ellipse cx={cx} cy={eyeY} rx="13.5" ry="15.5" fill="#FFFFFF" stroke="#232329" strokeWidth="2.4" />
+                <ellipse cx={cx} cy={eyeY + 1} rx="9.8" ry="11.8" fill={config.eyeColor} />
+                <circle cx={cx} cy={eyeY + 1.5} r="4.8" fill="#1E1E24" />
+                <circle cx={cx - 4} cy={eyeY - 4.5} r="3.6" fill="#FFFFFF" />
+                <circle cx={cx + 4} cy={eyeY + 5} r="2" fill="#FFFFFF" />
               </g>
             ))}
           </g>
@@ -498,6 +624,26 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
 
     const renderMouth = () => {
       switch (config.mouthStyle) {
+        case 'sweet-smile':
+          return (
+            <g>
+              <path d="M111 146 Q120 156 129 146 Z" fill="#F472B6" stroke="#4B2B2B" strokeWidth="1.9" />
+              <path d="M115 150 Q120 148 125 150" stroke="#F04F52" strokeWidth="1.6" fill="none" />
+            </g>
+          );
+        case 'cat-wink':
+          return (
+            <g>
+              <path
+                d="M110 148 Q115 153 120 147 Q125 153 130 148"
+                stroke="#4B2B2B"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <circle cx="127" cy="151" r="2.4" fill="#FB7185" />
+            </g>
+          );
         case 'grin':
           return (
             <g>
@@ -579,12 +725,29 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
               ))}
             </g>
           );
+        case 'sun-hat':
+          return (
+            <g>
+              <ellipse cx="120" cy="68" rx="76" ry="15" fill="#F8FAFC" stroke="#377EC0" strokeWidth="2.4" />
+              <path d="M74 66 C76 34, 164 34, 166 66 Z" fill="#FFFFFF" stroke="#377EC0" strokeWidth="2.2" />
+              <path d="M75 59 Q120 65 165 59" stroke="#12BAAA" strokeWidth="6" fill="none" />
+              <rect x="82" y="54" width="12" height="8" rx="2" fill="#377EC0" />
+            </g>
+          );
         case 'glasses':
           return (
             <g stroke="#1E293B" strokeWidth="2.8" fill="rgba(255,255,255,0.2)">
               <circle cx="92" cy="120" r="16" />
               <circle cx="148" cy="120" r="16" />
               <line x1="108" y1="120" x2="132" y2="120" />
+            </g>
+          );
+        case 'round-glasses':
+          return (
+            <g stroke="#92400E" strokeWidth="2.6" fill="rgba(255,255,255,0.18)">
+              <polygon points="75,116 83,104 101,104 109,116 104,132 80,132" />
+              <polygon points="131,116 139,104 157,104 165,116 160,132 136,132" />
+              <line x1="109" y1="115" x2="131" y2="115" />
             </g>
           );
         case 'sunglasses':
@@ -646,6 +809,16 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
               <circle cx="0" cy="9" r="5" fill="#FBDF54" />
             </g>
           );
+        case 'backpack':
+          return (
+            <g>
+              {/* Shoulder straps visible on torso */}
+              <path d="M90 169 L92 214" stroke="#377EC0" strokeWidth="5.5" strokeLinecap="round" />
+              <path d="M150 169 L148 214" stroke="#377EC0" strokeWidth="5.5" strokeLinecap="round" />
+              <circle cx="92" cy="196" r="2.2" fill="#FBDF54" />
+              <circle cx="148" cy="196" r="2.2" fill="#FBDF54" />
+            </g>
+          );
         case 'none':
         default:
           return null;
@@ -655,8 +828,14 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
     const renderBodyAndOutfit = () => {
       const isJasPr = config.jacketStyle === 'jas-pr';
       const isAlmetUnj = config.jacketStyle === 'almet-unj';
-      const isDress = !isJasPr && config.shirtStyle === 'dress';
-      const isSkirt = config.gender === 'cewek' || isDress;
+      const isDressStyle =
+        !isJasPr &&
+        (config.shirtStyle === 'dress' ||
+          config.shirtStyle === 'apron-dress' ||
+          config.shirtStyle === 'striped-coat' ||
+          config.shirtStyle === 'pinafore' ||
+          config.shirtStyle === 'sailor-double');
+      const isSkirt = config.gender === 'cewek' || isDressStyle;
 
       const activeJacketFill = isJasPr
         ? '#1B1E26'
@@ -670,14 +849,31 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
 
       return (
         <g>
+          {/* Optional backpack silhouette behind torso */}
+          {config.accessory === 'backpack' && (
+            <g>
+              <rect x="74" y="176" width="92" height="52" rx="16" fill="#377EC0" stroke="#1E3A8A" strokeWidth="2" />
+              <rect x="112" y="170" width="16" height="8" rx="4" fill="#FBDF54" />
+            </g>
+          )}
+
           {/* Legs */}
           <rect x="94" y="232" width="16" height="44" rx="8" fill={config.skinColor} />
           <rect x="130" y="232" width="16" height="44" rx="8" fill={config.skinColor} />
-          {/* Socks */}
+
+          {/* Socks (Ruffled lace socks for apron-dress) */}
           <rect x="94" y="252" width="16" height="22" rx="4" fill={isJasPr ? '#1E293B' : '#FFFFFF'} />
           <rect x="130" y="252" width="16" height="22" rx="4" fill={isJasPr ? '#1E293B' : '#FFFFFF'} />
+          {config.shirtStyle === 'apron-dress' && (
+            <g fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1">
+              <circle cx="98" cy="252" r="3" />
+              <circle cx="106" cy="252" r="3" />
+              <circle cx="134" cy="252" r="3" />
+              <circle cx="142" cy="252" r="3" />
+            </g>
+          )}
 
-          {/* Shoes */}
+          {/* Shoes (7 styles!) */}
           {config.shoeStyle === 'boots' ? (
             <g>
               <rect x="88" y="260" width="26" height="30" rx="8" fill={config.shoeColor} stroke={shoeShade} strokeWidth="2" />
@@ -685,12 +881,38 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
               <rect x="86" y="284" width="28" height="7" rx="3" fill="#1E293B" />
               <rect x="126" y="284" width="28" height="7" rx="3" fill="#1E293B" />
             </g>
-          ) : config.shoeStyle === 'maryjane' ? (
+          ) : config.shoeStyle === 'ankle-boots' ? (
+            <g>
+              <rect x="87" y="264" width="27" height="26" rx="7" fill={config.shoeColor} stroke={shoeShade} strokeWidth="2" />
+              <rect x="126" y="264" width="27" height="26" rx="7" fill={config.shoeColor} stroke={shoeShade} strokeWidth="2" />
+              <line x1="94" y1="268" x2="106" y2="268" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+              <line x1="133" y1="268" x2="145" y2="268" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+              <rect x="86" y="284" width="29" height="6" rx="3" fill="#334155" />
+              <rect x="125" y="284" width="29" height="6" rx="3" fill="#334155" />
+            </g>
+          ) : config.shoeStyle === 'high-tops' ? (
+            <g>
+              <rect x="86" y="262" width="28" height="27" rx="7" fill={config.shoeColor} stroke={shoeShade} strokeWidth="1.8" />
+              <rect x="126" y="262" width="28" height="27" rx="7" fill={config.shoeColor} stroke={shoeShade} strokeWidth="1.8" />
+              <line x1="96" y1="266" x2="104" y2="266" stroke="#FFFFFF" strokeWidth="2" />
+              <line x1="96" y1="271" x2="104" y2="271" stroke="#FFFFFF" strokeWidth="2" />
+              <line x1="136" y1="266" x2="144" y2="266" stroke="#FFFFFF" strokeWidth="2" />
+              <line x1="136" y1="271" x2="144" y2="271" stroke="#FFFFFF" strokeWidth="2" />
+              <rect x="86" y="283" width="28" height="7" rx="3.5" fill="#FFFFFF" />
+              <rect x="126" y="283" width="28" height="7" rx="3.5" fill="#FFFFFF" />
+            </g>
+          ) : config.shoeStyle === 'maryjane' || config.shoeStyle === 'ribbon-flats' ? (
             <g>
               <ellipse cx="101" cy="283" rx="15" ry="9" fill={config.shoeColor} stroke={shoeShade} strokeWidth="2" />
               <ellipse cx="139" cy="283" rx="15" ry="9" fill={config.shoeColor} stroke={shoeShade} strokeWidth="2" />
               <line x1="92" y1="276" x2="110" y2="276" stroke={shoeShade} strokeWidth="2.5" />
               <line x1="130" y1="276" x2="148" y2="276" stroke={shoeShade} strokeWidth="2.5" />
+              {config.shoeStyle === 'ribbon-flats' && (
+                <g fill="#FBDF54">
+                  <circle cx="101" cy="276" r="3" />
+                  <circle cx="139" cy="276" r="3" />
+                </g>
+              )}
             </g>
           ) : config.shoeStyle === 'loafers' ? (
             <g>
@@ -713,13 +935,39 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
             <g>
               <path
                 d="M84 218 L156 218 L168 256 Q120 264 72 256 Z"
-                fill={isJasPr ? '#181A20' : isDress ? config.shirtColor : '#CBD5E1'}
-                stroke={isJasPr ? '#090A0F' : isDress ? shirtShade : '#94A3B8'}
+                fill={
+                  isJasPr
+                    ? '#181A20'
+                    : isDressStyle
+                    ? config.shirtColor
+                    : '#CBD5E1'
+                }
+                stroke={
+                  isJasPr
+                    ? '#090A0F'
+                    : isDressStyle
+                    ? shirtShade
+                    : '#94A3B8'
+                }
                 strokeWidth="2"
               />
-              <line x1="98" y1="222" x2="92" y2="256" stroke={isJasPr ? '#2D313D' : isDress ? shirtShade : '#94A3B8'} strokeWidth="1.6" />
-              <line x1="120" y1="222" x2="120" y2="258" stroke={isJasPr ? '#2D313D' : isDress ? shirtShade : '#94A3B8'} strokeWidth="1.6" />
-              <line x1="142" y1="222" x2="148" y2="256" stroke={isJasPr ? '#2D313D' : isDress ? shirtShade : '#94A3B8'} strokeWidth="1.6" />
+              {config.shirtStyle === 'apron-dress' ? (
+                <g>
+                  {/* White scalloped apron skirt + pockets */}
+                  <path d="M88 220 L152 220 L160 250 Q120 258 80 250 Z" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.6" />
+                  <path d="M88 230 H106 V244 Q97 248 88 244 Z" fill="#FFF1F2" stroke="#F04F52" strokeWidth="1.4" />
+                  <path d="M134 230 H152 V244 Q143 248 134 244 Z" fill="#FFF1F2" stroke="#F04F52" strokeWidth="1.4" />
+                </g>
+              ) : (
+                <g>
+                  <line x1="98" y1="222" x2="92" y2="256" stroke={isJasPr ? '#2D313D' : isDressStyle ? shirtShade : '#94A3B8'} strokeWidth="1.6" />
+                  <line x1="120" y1="222" x2="120" y2="258" stroke={isJasPr ? '#2D313D' : isDressStyle ? shirtShade : '#94A3B8'} strokeWidth="1.6" />
+                  <line x1="142" y1="222" x2="148" y2="256" stroke={isJasPr ? '#2D313D' : isDressStyle ? shirtShade : '#94A3B8'} strokeWidth="1.6" />
+                </g>
+              )}
+              {config.shirtStyle === 'sailor-double' && (
+                <line x1="76" y1="248" x2="164" y2="248" stroke="#FFFFFF" strokeWidth="2.5" />
+              )}
             </g>
           ) : (
             <g>
@@ -729,6 +977,14 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
                 stroke={isJasPr ? '#090A0F' : '#1E293B'}
                 strokeWidth="1.8"
               />
+              {config.shirtStyle === 'flannel-waist' && (
+                <g>
+                  <rect x="81" y="213" width="78" height="14" rx="4" fill="#12BAAA" stroke="#0F766E" strokeWidth="1.5" />
+                  <line x1="98" y1="213" x2="98" y2="227" stroke="#FBDF54" strokeWidth="2" />
+                  <line x1="120" y1="213" x2="120" y2="227" stroke="#FBDF54" strokeWidth="2" />
+                  <line x1="142" y1="213" x2="142" y2="227" stroke="#FBDF54" strokeWidth="2" />
+                </g>
+              )}
               {isJasPr && (
                 <g stroke="#2D313D" strokeWidth="1.2">
                   <line x1="99" y1="225" x2="99" y2="252" />
@@ -738,21 +994,35 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
             </g>
           )}
 
-          {/* Arms & Cute Round Hands */}
-          {!holdingCamera && (
+          {/* Arms & Cute Round Hands based on interactive Pose */}
+          {!isCameraPose && (
             <g>
-              <path d="M84 176 L58 214" stroke={sleeveFill} strokeWidth="18" strokeLinecap="round" />
-              {isJasPr && (
-                <path d="M62 208 L57 215" stroke="#FFFFFF" strokeWidth="15" strokeLinecap="round" />
-              )}
-              <circle cx="55" cy="218" r="10" fill={config.skinColor} stroke={skinShade} strokeWidth="1.5" />
-              {isExpressing ? (
+              {/* Left Arm */}
+              {isCheerPose ? (
                 <g>
-                  <path d="M156 176 L190 150" stroke={sleeveFill} strokeWidth="18" strokeLinecap="round" />
+                  <path d="M84 176 L50 144" stroke={sleeveFill} strokeWidth="18" strokeLinecap="round" />
+                  <circle cx="46" cy="140" r="10" fill={config.skinColor} stroke={skinShade} strokeWidth="1.5" />
+                </g>
+              ) : (
+                <g>
+                  <path d="M84 176 L58 214" stroke={sleeveFill} strokeWidth="18" strokeLinecap="round" />
                   {isJasPr && (
-                    <path d="M184 154 L191 149" stroke="#FFFFFF" strokeWidth="15" strokeLinecap="round" />
+                    <path d="M62 208 L57 215" stroke="#FFFFFF" strokeWidth="15" strokeLinecap="round" />
                   )}
-                  <circle cx="195" cy="146" r="10" fill={config.skinColor} stroke={skinShade} strokeWidth="1.5" />
+                  <circle cx="55" cy="218" r="10" fill={config.skinColor} stroke={skinShade} strokeWidth="1.5" />
+                </g>
+              )}
+
+              {/* Right Arm */}
+              {isWavePose || isCheerPose ? (
+                <g>
+                  <path d="M156 176 L190 146" stroke={sleeveFill} strokeWidth="18" strokeLinecap="round" />
+                  {isJasPr && (
+                    <path d="M184 150 L191 145" stroke="#FFFFFF" strokeWidth="15" strokeLinecap="round" />
+                  )}
+                  <circle cx="195" cy="142" r="10" fill={config.skinColor} stroke={skinShade} strokeWidth="1.5" />
+                  {/* Motion wave lines */}
+                  <path d="M208 130 Q216 140 210 152" stroke="#377EC0" strokeWidth="2.4" strokeLinecap="round" fill="none" />
                 </g>
               ) : (
                 <g>
@@ -766,7 +1036,7 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
             </g>
           )}
 
-          {/* Torso / Shirt (Jas PR always wears crisp white dress shirt inner) */}
+          {/* Torso / Shirt */}
           <path
             d="M84 170 Q120 162 156 170 L160 226 Q120 232 80 226 Z"
             fill={isJasPr ? '#FFFFFF' : config.shirtColor}
@@ -774,13 +1044,11 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
             strokeWidth="2"
           />
 
-          {/* White Formal Inner Shirt Details for Jas PR */}
+          {/* Shirt Details */}
           {isJasPr ? (
             <g>
-              {/* Crisp White Dress Collar */}
               <polygon points="103,167 120,183 111,185 98,171" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="1.4" />
               <polygon points="137,167 120,183 129,185 142,171" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="1.4" />
-              {/* Subtle Placket & Collar Buttons */}
               <line x1="120" y1="183" x2="120" y2="225" stroke="#CBD5E1" strokeWidth="1.4" />
               <circle cx="120" cy="192" r="1.8" fill="#64748B" />
               <circle cx="120" cy="204" r="1.8" fill="#64748B" />
@@ -788,13 +1056,67 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
             </g>
           ) : (
             <>
-              {/* Shirt Details */}
               {config.shirtStyle === 'ribbon-uniform' && (
                 <g>
                   <path d="M92 169 L120 194 L148 169 L140 165 L120 182 L100 165 Z" fill="#9FD2D6" stroke="#377EC0" strokeWidth="1.5" />
                   <path d="M120 184 L108 196 L112 182 Z" fill="#F04F52" />
                   <path d="M120 184 L132 196 L128 182 Z" fill="#F04F52" />
                   <circle cx="120" cy="185" r="4" fill="#FBDF54" />
+                </g>
+              )}
+              {config.shirtStyle === 'sailor-double' && (
+                <g>
+                  {/* Sailor collar + double-breasted gold buttons */}
+                  <path d="M94 168 L120 189 L146 168" fill="none" stroke="#FFFFFF" strokeWidth="3.5" />
+                  <path d="M120 183 L107 195 L112 181 Z" fill="#F7891F" />
+                  <path d="M120 183 L133 195 L128 181 Z" fill="#F7891F" />
+                  <circle cx="120" cy="184" r="3.6" fill="#FBDF54" />
+                  <circle cx="106" cy="198" r="2.2" fill="#FBDF54" />
+                  <circle cx="106" cy="210" r="2.2" fill="#FBDF54" />
+                  <circle cx="134" cy="198" r="2.2" fill="#FBDF54" />
+                  <circle cx="134" cy="210" r="2.2" fill="#FBDF54" />
+                </g>
+              )}
+              {config.shirtStyle === 'apron-dress' && (
+                <g>
+                  <path d="M100 168 L120 226 L140 168 Z" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.4" />
+                  <path d="M84 170 L102 170 L102 196 L82 196 Z" fill="#F04F52" stroke="#B91C1C" strokeWidth="1.4" />
+                  <path d="M156 170 L138 170 L138 196 L158 196 Z" fill="#F04F52" stroke="#B91C1C" strokeWidth="1.4" />
+                  <path d="M120 176 L108 186 L112 174 Z" fill="#F04F52" />
+                  <path d="M120 176 L132 186 L128 174 Z" fill="#F04F52" />
+                  <circle cx="120" cy="177" r="3.2" fill="#FBDF54" />
+                </g>
+              )}
+              {config.shirtStyle === 'striped-coat' && (
+                <g>
+                  <line x1="96" y1="169" x2="94" y2="225" stroke="#FBDF54" strokeWidth="2.4" opacity="0.85" />
+                  <line x1="110" y1="168" x2="110" y2="226" stroke="#FBDF54" strokeWidth="2.4" opacity="0.85" />
+                  <line x1="130" y1="168" x2="130" y2="226" stroke="#FBDF54" strokeWidth="2.4" opacity="0.85" />
+                  <line x1="144" y1="169" x2="146" y2="225" stroke="#FBDF54" strokeWidth="2.4" opacity="0.85" />
+                  <ellipse cx="120" cy="180" rx="4" ry="6" fill="#12BAAA" stroke="#FFFFFF" strokeWidth="1.2" />
+                </g>
+              )}
+              {config.shirtStyle === 'checkered-vest' && (
+                <g>
+                  <polygon points="103,167 120,180 137,167 132,163 108,163" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+                  <polygon points="120,186 128,195 120,204 112,195" fill="#FBDF54" opacity="0.9" />
+                  <polygon points="104,200 112,209 104,218 96,209" fill="#FBDF54" opacity="0.9" />
+                  <polygon points="136,200 144,209 136,218 128,209" fill="#FBDF54" opacity="0.9" />
+                </g>
+              )}
+              {config.shirtStyle === 'flannel-waist' && (
+                <g>
+                  <rect x="131" y="182" width="13" height="14" rx="2.5" fill="#FFFFFF" stroke={shirtShade} strokeWidth="1.4" />
+                </g>
+              )}
+              {config.shirtStyle === 'pinafore' && (
+                <g>
+                  <path d="M102 168 L120 182 L138 168 L156 170 L158 190 L82 190 L84 170 Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.4" />
+                  <rect x="94" y="188" width="52" height="38" rx="4" fill={config.shirtColor} stroke={shirtShade} strokeWidth="1.6" />
+                  <rect x="97" y="170" width="9" height="22" fill={config.shirtColor} stroke={shirtShade} strokeWidth="1.2" />
+                  <rect x="134" y="170" width="9" height="22" fill={config.shirtColor} stroke={shirtShade} strokeWidth="1.2" />
+                  <circle cx="101" cy="193" r="2.4" fill="#FBDF54" />
+                  <circle cx="139" cy="193" r="2.4" fill="#FBDF54" />
                 </g>
               )}
               {config.shirtStyle === 'collar' && (
@@ -839,7 +1161,6 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
             <g>
               {config.jacketStyle === 'almet-unj' ? (
                 <g>
-                  {/* Tailored Almet UNJ Panels (Hijau Emerald UNJ) */}
                   <path
                     d="M82 170 L108 170 L114 202 L114 227 L78 225 Z"
                     fill={activeJacketFill}
@@ -852,14 +1173,12 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
                     stroke={activeJacketShade}
                     strokeWidth="2"
                   />
-                  {/* Almet Center Overlap */}
                   <path
                     d="M111 196 L129 196 L128 227 L112 227 Z"
                     fill={activeJacketFill}
                     stroke={activeJacketShade}
                     strokeWidth="1.5"
                   />
-                  {/* Classic Almamater Notched Lapels */}
                   <polygon
                     points="106,170 116,196 101,192 98,176"
                     fill={shadeHex(activeJacketFill, 14)}
@@ -874,13 +1193,10 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
                     strokeWidth="1.4"
                     strokeLinejoin="round"
                   />
-                  {/* Brass UNJ Buttons */}
                   <circle cx="120" cy="203" r="2.2" fill="#FBDF54" stroke="#B45309" strokeWidth="0.7" />
                   <circle cx="120" cy="214" r="2.2" fill="#FBDF54" stroke="#B45309" strokeWidth="0.7" />
-                  {/* Pocket Trim */}
                   <line x1="84" y1="210" x2="102" y2="210" stroke={activeJacketShade} strokeWidth="1.8" strokeLinecap="round" />
                   <line x1="138" y1="210" x2="156" y2="210" stroke={activeJacketShade} strokeWidth="1.8" strokeLinecap="round" />
-                  {/* Official UNJ Logo Crest on Left Chest */}
                   <circle cx="145" cy="190" r="9.5" fill="#FFFFFF" fillOpacity="0.18" />
                   <image
                     href="/unj-logo.png"
@@ -893,7 +1209,6 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
                 </g>
               ) : config.jacketStyle === 'jas-pr' ? (
                 <g>
-                  {/* Tailored Black PRDC Blazer */}
                   <path
                     d="M81 170 L106 170 L115 204 L115 227 L77 225 Z"
                     fill="#1B1E26"
@@ -906,14 +1221,12 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
                     stroke="#0B0D12"
                     strokeWidth="2"
                   />
-                  {/* Center Button Closure */}
                   <path
                     d="M113 200 L127 200 L126 227 L114 227 Z"
                     fill="#1B1E26"
                     stroke="#0B0D12"
                     strokeWidth="1.4"
                   />
-                  {/* Sharp Formal Suit Lapels */}
                   <polygon
                     points="105,170 116,200 100,192 97,175"
                     fill="#262A35"
@@ -928,12 +1241,10 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
                     strokeWidth="1.5"
                     strokeLinejoin="round"
                   />
-                  {/* Subtle Pocket Square + Suit Buttons */}
                   <polygon points="86,193 96,193 94,188 88,189" fill="#377EC0" />
                   <line x1="84" y1="194" x2="100" y2="194" stroke="#475569" strokeWidth="1.4" />
                   <circle cx="120" cy="206" r="2.2" fill="#334155" stroke="#94A3B8" strokeWidth="0.7" />
                   <circle cx="120" cy="217" r="2.2" fill="#334155" stroke="#94A3B8" strokeWidth="0.7" />
-                  {/* Official PRDC Logo Crest on Left Chest */}
                   <image
                     href="/prdc-logo.png"
                     x="136"
@@ -942,6 +1253,44 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
                     height="18"
                     preserveAspectRatio="xMidYMid meet"
                   />
+                </g>
+              ) : config.jacketStyle === 'coat-long' ? (
+                <g>
+                  <path
+                    d="M80 170 L108 170 L108 242 L74 240 Z"
+                    fill={config.jacketColor}
+                    stroke={jacketShade}
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M160 170 L132 170 L132 242 L166 240 Z"
+                    fill={config.jacketColor}
+                    stroke={jacketShade}
+                    strokeWidth="2"
+                  />
+                  <circle cx="101" cy="196" r="2.4" fill="#FBDF54" />
+                  <circle cx="101" cy="212" r="2.4" fill="#FBDF54" />
+                  <circle cx="139" cy="196" r="2.4" fill="#FBDF54" />
+                  <circle cx="139" cy="212" r="2.4" fill="#FBDF54" />
+                </g>
+              ) : config.jacketStyle === 'flannel-open' ? (
+                <g>
+                  <path
+                    d="M82 170 L104 170 L104 226 L78 225 Z"
+                    fill={config.jacketColor}
+                    stroke={jacketShade}
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M158 170 L136 170 L136 226 L162 225 Z"
+                    fill={config.jacketColor}
+                    stroke={jacketShade}
+                    strokeWidth="2"
+                  />
+                  <line x1="80" y1="194" x2="104" y2="194" stroke="#FFFFFF" strokeWidth="2" opacity="0.45" />
+                  <line x1="80" y1="210" x2="104" y2="210" stroke="#FFFFFF" strokeWidth="2" opacity="0.45" />
+                  <line x1="136" y1="194" x2="160" y2="194" stroke="#FFFFFF" strokeWidth="2" opacity="0.45" />
+                  <line x1="136" y1="210" x2="160" y2="210" stroke="#FFFFFF" strokeWidth="2" opacity="0.45" />
                 </g>
               ) : config.jacketStyle === 'sweater-vest' ? (
                 <path
@@ -992,10 +1341,9 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
           {/* Neck */}
           <rect x="109" y="156" width="22" height="18" rx="8" fill={skinShade} />
 
-          {/* Bent Arms & Cute Retro EVORA Camera (rendered over torso when holdingCamera is true) */}
-          {holdingCamera && (
+          {/* Bent Arms & Cute Retro EVORA Camera (rendered over torso when camera pose or holdingCamera is true) */}
+          {isCameraPose && (
             <g>
-              {/* Bent arms gripping camera sides */}
               <path
                 d="M84 176 Q66 196 86 202"
                 fill="none"
@@ -1010,18 +1358,11 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
                 strokeWidth="16"
                 strokeLinecap="round"
               />
-
-              {/* Cute Camera Body */}
               <g transform="translate(0, -2)">
-                {/* Top Viewfinder & Shutter */}
                 <rect x="108" y="176" width="24" height="8" rx="3" fill="#5460AC" stroke="#1E3A8A" strokeWidth="1.6" />
                 <rect x="139" y="177" width="9" height="5" rx="2" fill="#F04F52" />
-
-                {/* Main Camera Body */}
                 <rect x="90" y="182" width="60" height="36" rx="9" fill="#377EC0" stroke="#1E3A8A" strokeWidth="2" />
                 <rect x="92" y="196" width="56" height="8" fill="#9FD2D6" opacity="0.9" />
-
-                {/* Flash Lamp */}
                 <rect
                   x="96"
                   y="186"
@@ -1032,16 +1373,12 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
                   stroke="#F7891F"
                   strokeWidth="1.2"
                 />
-
-                {/* Camera Lens */}
                 <circle cx="122" cy="200" r="14" fill="#FFFFFF" stroke="#1E3A8A" strokeWidth="2" />
                 <circle cx="122" cy="200" r="10.5" fill="#1E293B" />
                 <circle cx="122" cy="200" r="6" fill="#377EC0" />
                 <circle cx="119" cy="197" r="2.6" fill="#FFFFFF" opacity="0.9" />
                 <circle cx="125" cy="203" r="1.4" fill="#9FD2D6" opacity="0.85" />
               </g>
-
-              {/* Chibi Hands gripping left & right of camera */}
               <circle cx="88" cy="201" r="9.5" fill={config.skinColor} stroke={skinShade} strokeWidth="1.6" />
               <circle cx="152" cy="201" r="9.5" fill={config.skinColor} stroke={skinShade} strokeWidth="1.6" />
             </g>
@@ -1052,7 +1389,6 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
 
     const emptyBlankArtwork = (
       <g>
-        {/* Simple neutral shoes, pants, arms & tee */}
         <g>
           <rect x="86" y="272" width="28" height="18" rx="8" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="1.5" />
           <rect x="126" y="272" width="28" height="18" rx="8" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="1.5" />
@@ -1064,19 +1400,16 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
           <path d="M84 170 Q120 162 156 170 L160 226 Q120 232 80 226 Z" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="2" />
           <rect x="109" y="156" width="22" height="18" rx="8" fill="#CBD5E1" />
         </g>
-        {/* Ears */}
         <circle cx="62" cy="118" r="12" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="2" />
         <circle cx="178" cy="118" r="12" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="2" />
         <circle cx="62" cy="118" r="6" fill="#CBD5E1" opacity="0.55" />
         <circle cx="178" cy="118" r="6" fill="#CBD5E1" opacity="0.55" />
-        {/* Bald Head Without Face */}
         <path
           d="M64 114 C64 72 86 58 120 58 C154 58 176 72 176 114 C176 150 154 166 120 166 C86 166 64 150 64 114 Z"
           fill="#F8FAFC"
           stroke="#CBD5E1"
           strokeWidth="2.4"
         />
-        {/* Subtle bald head shine highlight */}
         <ellipse cx="100" cy="78" rx="14" ry="6" transform="rotate(-18 100 78)" fill="#FFFFFF" opacity="0.9" />
       </g>
     );
@@ -1087,23 +1420,28 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
       <g>
         {renderHairBack()}
         {renderBodyAndOutfit()}
-        {/* Ears */}
         <circle cx="62" cy="118" r="12" fill={config.skinColor} stroke={skinShade} strokeWidth="2" />
         <circle cx="178" cy="118" r="12" fill={config.skinColor} stroke={skinShade} strokeWidth="2" />
         <circle cx="62" cy="118" r="6" fill={skinShade} opacity="0.55" />
         <circle cx="178" cy="118" r="6" fill={skinShade} opacity="0.55" />
-        {/* Head */}
         {renderFaceShape()}
         {renderMakeup()}
         {renderEyebrows()}
         {renderEyePair()}
         {renderNose()}
         {renderMouth()}
-        {/* Hair Front & Accessory */}
         {renderHairFront()}
         {renderAccessory()}
       </g>
     );
+
+    const animClass = isJumpPose
+      ? 'avatar-jump'
+      : isExpressing
+      ? 'avatar-express'
+      : animateIdle
+      ? 'avatar-sway'
+      : undefined;
 
     return (
       <svg
@@ -1129,22 +1467,25 @@ export const ChibiAvatar = forwardRef<SVGSVGElement, ChibiAvatarProps>(
         )}
 
         {mode === 'full' && (
-          <ellipse cx="120" cy="293" rx="44" ry="8" fill="#1E3A8A" opacity="0.15" />
+          <ellipse
+            cx="120"
+            cy="293"
+            rx={isJumpPose ? 34 : 44}
+            ry={isJumpPose ? 6 : 8}
+            fill="#1E3A8A"
+            opacity="0.15"
+          />
         )}
 
-        <g
-          filter={softShadow ? `url(#${shadowFilterId})` : undefined}
-          className={isExpressing ? 'avatar-express' : animateIdle ? 'avatar-sway' : undefined}
-        >
+        <g filter={softShadow ? `url(#${shadowFilterId})` : undefined} className={animClass}>
           {characterArtwork}
-          {isExpressing && mode === 'full' && (
+          {(isExpressing || isCheerPose || isJumpPose) && mode === 'full' && (
             <g>
               <polygon points="36,78 40,86 48,88 40,91 36,99 32,91 24,88 32,86" fill="#FBDF54" />
               <polygon points="204,70 207,76 213,78 207,80 204,86 201,80 195,78 201,76" fill="#12BAAA" />
             </g>
           )}
-          {/* Camera Flash Starburst */}
-          {holdingCamera && cameraFlashActive && mode === 'full' && (
+          {isCameraPose && cameraFlashActive && mode === 'full' && (
             <g className="camera-flash-burst" style={{ transformOrigin: '102px 188px' }}>
               <circle cx="102" cy="188" r="46" fill="#FFFFFF" opacity="0.72" />
               <circle cx="102" cy="188" r="28" fill="#FBDF54" opacity="0.85" />

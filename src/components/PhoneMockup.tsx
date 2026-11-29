@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Check, Ticket, CalendarPlus, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, Ticket, CalendarPlus, ArrowLeft } from 'lucide-react';
 import { EvoraHeroMascot, PeekingMascots, RoleMascot, UserRole } from './EvoraMascots';
 
 export type AuthView = 'login' | 'register' | 'dashboard';
@@ -19,17 +19,9 @@ interface MiniEvent {
   booked: boolean;
 }
 
-interface ReviewItem {
-  id: string;
-  title: string;
-  organizer: string;
-  status: 'pending' | 'approved' | 'rejected';
-}
-
 const ROLE_LABELS: Record<UserRole, string> = {
   peserta: 'Peserta',
-  organizer: 'Organizer',
-  admin: 'Admin Platform',
+  organizer: 'Panitia Event',
 };
 
 export const PhoneMockup: React.FC<PhoneMockupProps> = ({
@@ -51,11 +43,6 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
   const [organizerEvents, setOrganizerEvents] = useState([
     { id: '1', title: 'Pastel Creative Fest', sold: 112, quota: 150, live: true },
     { id: '2', title: 'Workshop Ilustrasi Cute', sold: 36, quota: 50, live: false },
-  ]);
-
-  const [adminQueue, setAdminQueue] = useState<ReviewItem[]>([
-    { id: '1', title: 'Indie Music Night', organizer: 'Studio Nada', status: 'pending' },
-    { id: '2', title: 'Tech Campus Expo', organizer: 'HMIF Karya', status: 'pending' },
   ]);
 
   const handleLoginSubmit = (e: React.FormEvent) => {
@@ -82,16 +69,9 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
     );
   };
 
-  const updateReviewStatus = (id: string, status: 'approved' | 'rejected') => {
-    setAdminQueue((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status } : item))
-    );
-  };
-
   return (
     <div className="w-full max-w-[335px] bg-white rounded-[44px] p-2.5 phone-frame">
       <div className="bg-white rounded-[36px] overflow-hidden min-h-[640px] flex flex-col justify-between px-6 pt-4 pb-5 relative">
-        {/* Minimal Status Bar */}
         <div className="flex items-center justify-between text-[11px] font-semibold text-slate-800 mb-3">
           <span className="tabular-nums">9:41</span>
           <div className="w-20 h-5 bg-slate-900 rounded-full" aria-hidden="true" />
@@ -102,7 +82,6 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
           </div>
         </div>
 
-        {/* Konten Tengah App */}
         <div className="flex-1 flex flex-col justify-center">
           {view !== 'dashboard' && (
             <div className="flex flex-col items-center text-center mb-6">
@@ -116,7 +95,6 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
             </div>
           )}
 
-          {/* VIEW 1: LOGIN */}
           {view === 'login' && (
             <form onSubmit={handleLoginSubmit} className="space-y-3.5">
               <h3 className="text-base font-bold text-slate-900 text-center mb-4">
@@ -130,7 +108,7 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@email.com"
                   aria-label="Alamat email"
-                  className="w-full px-4 py-3 text-xs bg-slate-100/80 border border-transparent rounded-xl placeholder:text-slate-400 focus:bg-white focus:border-violet-400 focus:outline-none transition-all"
+                  className="w-full px-4 py-3 text-xs bg-slate-100/80 border border-transparent rounded-xl placeholder:text-slate-400 focus:bg-white focus:border-[#377EC0] focus:outline-none transition-all"
                 />
               </div>
 
@@ -141,13 +119,13 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Masukkan kata sandi"
                   aria-label="Kata sandi"
-                  className="w-full px-4 py-3 pr-10 text-xs bg-slate-100/80 border border-transparent rounded-xl placeholder:text-slate-400 focus:bg-white focus:border-violet-400 focus:outline-none transition-all"
+                  className="w-full px-4 py-3 pr-10 text-xs bg-slate-100/80 border border-transparent rounded-xl placeholder:text-slate-400 focus:bg-white focus:border-[#377EC0] focus:outline-none transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPass((s) => !s)}
                   aria-label={showPass ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
-                  className="absolute inset-y-0 right-3.5 flex items-center text-slate-400 hover:text-violet-600 transition-colors cursor-pointer"
+                  className="absolute inset-y-0 right-3.5 flex items-center text-slate-400 hover:text-[#377EC0] transition-colors cursor-pointer"
                 >
                   {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -159,7 +137,7 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
 
               <button
                 type="submit"
-                className="w-full py-3 mt-1 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl shadow-md shadow-violet-600/20 active:scale-[0.98] transition-all cursor-pointer"
+                className="w-full py-3 mt-1 bg-[#377EC0] hover:bg-[#5460AC] text-white text-xs font-bold rounded-xl shadow-md shadow-[#377EC0]/20 active:scale-[0.98] transition-all cursor-pointer"
               >
                 Masuk
               </button>
@@ -170,7 +148,7 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
                   <button
                     type="button"
                     onClick={() => onChangeView('register')}
-                    className="font-bold text-violet-600 hover:underline cursor-pointer"
+                    className="font-bold text-[#377EC0] hover:underline cursor-pointer"
                   >
                     Daftar
                   </button>
@@ -179,7 +157,6 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
             </form>
           )}
 
-          {/* VIEW 2: REGISTER */}
           {view === 'register' && (
             <form onSubmit={handleRegisterSubmit} className="space-y-3">
               <h3 className="text-base font-bold text-slate-900 text-center mb-3">
@@ -191,7 +168,7 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Nama lengkap"
                 aria-label="Nama lengkap"
-                className="w-full px-4 py-3 text-xs bg-slate-100/80 border border-transparent rounded-xl placeholder:text-slate-400 focus:bg-white focus:border-violet-400 focus:outline-none transition-all"
+                className="w-full px-4 py-3 text-xs bg-slate-100/80 border border-transparent rounded-xl placeholder:text-slate-400 focus:bg-white focus:border-[#377EC0] focus:outline-none transition-all"
               />
               <input
                 type="email"
@@ -199,7 +176,7 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nama@email.com"
                 aria-label="Alamat email"
-                className="w-full px-4 py-3 text-xs bg-slate-100/80 border border-transparent rounded-xl placeholder:text-slate-400 focus:bg-white focus:border-violet-400 focus:outline-none transition-all"
+                className="w-full px-4 py-3 text-xs bg-slate-100/80 border border-transparent rounded-xl placeholder:text-slate-400 focus:bg-white focus:border-[#377EC0] focus:outline-none transition-all"
               />
               <input
                 type="password"
@@ -207,11 +184,11 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Buat kata sandi"
                 aria-label="Buat kata sandi"
-                className="w-full px-4 py-3 text-xs bg-slate-100/80 border border-transparent rounded-xl placeholder:text-slate-400 focus:bg-white focus:border-violet-400 focus:outline-none transition-all"
+                className="w-full px-4 py-3 text-xs bg-slate-100/80 border border-transparent rounded-xl placeholder:text-slate-400 focus:bg-white focus:border-[#377EC0] focus:outline-none transition-all"
               />
               <button
                 type="submit"
-                className="w-full py-3 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl shadow-md shadow-violet-600/20 active:scale-[0.98] transition-all cursor-pointer"
+                className="w-full py-3 bg-[#377EC0] hover:bg-[#5460AC] text-white text-xs font-bold rounded-xl shadow-md shadow-[#377EC0]/20 active:scale-[0.98] transition-all cursor-pointer"
               >
                 Daftar Sekarang
               </button>
@@ -220,7 +197,7 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangeView('login')}
-                  className="font-bold text-violet-600 hover:underline cursor-pointer"
+                  className="font-bold text-[#377EC0] hover:underline cursor-pointer"
                 >
                   Masuk
                 </button>
@@ -228,7 +205,6 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
             </form>
           )}
 
-          {/* VIEW 3: ROLE DASHBOARD PREVIEW */}
           {view === 'dashboard' && (
             <div className="flex flex-col h-full justify-between py-2">
               <div>
@@ -236,7 +212,7 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
                   <div className="flex items-center gap-2.5">
                     <RoleMascot role={selectedRole} className="w-10 h-10 shrink-0" />
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#377EC0]">
                         {ROLE_LABELS[selectedRole]}
                       </p>
                       <h3 className="text-sm font-extrabold text-slate-900 leading-tight">
@@ -248,7 +224,7 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
                     type="button"
                     onClick={() => onChangeView('login')}
                     aria-label="Keluar ke halaman login"
-                    className="text-[11px] font-semibold text-slate-400 hover:text-violet-600 flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-semibold text-slate-400 hover:text-[#377EC0] flex items-center gap-1 cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     Keluar
@@ -286,8 +262,8 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
                             onClick={() => toggleBookEvent(ev.id)}
                             className={`px-3 py-1.5 rounded-xl text-[10px] font-bold shrink-0 transition-colors cursor-pointer ${
                               ev.booked
-                                ? 'bg-violet-100 text-violet-700'
-                                : 'bg-violet-600 text-white hover:bg-violet-700'
+                                ? 'bg-[#E8F5FA] text-[#377EC0]'
+                                : 'bg-[#377EC0] text-white hover:bg-[#5460AC]'
                             }`}
                           >
                             {ev.booked ? 'Dimiliki' : 'Beli Tiket'}
@@ -340,51 +316,6 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
                     </div>
                   </div>
                 )}
-
-                {selectedRole === 'admin' && (
-                  <div className="space-y-3">
-                    <div className="p-3.5 rounded-2xl bg-[#F3E8FF]">
-                      <div className="flex items-center gap-2 text-violet-600 mb-1">
-                        <ShieldCheck className="w-4 h-4" />
-                        <span className="text-[11px] font-bold">Antrean Review</span>
-                      </div>
-                      <p className="text-xs text-slate-600 tabular-nums">
-                        {adminQueue.filter((i) => i.status === 'pending').length} pengajuan event menunggu persetujuan.
-                      </p>
-                    </div>
-
-                    <div className="space-y-2.5">
-                      {adminQueue.map((item) => (
-                        <div
-                          key={item.id}
-                          className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2"
-                        >
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-slate-900 truncate">
-                              {item.title}
-                            </p>
-                            <p className="text-[10px] text-slate-500 mt-0.5">
-                              {item.organizer}
-                            </p>
-                          </div>
-                          {item.status === 'pending' ? (
-                            <button
-                              type="button"
-                              onClick={() => updateReviewStatus(item.id, 'approved')}
-                              className="px-3 py-1.5 rounded-xl text-[10px] font-bold bg-violet-600 text-white hover:bg-violet-700 shrink-0 transition-colors cursor-pointer"
-                            >
-                              Publikasikan
-                            </button>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 shrink-0">
-                              <Check className="w-3 h-3" /> Disetujui
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
 
               <div className="pt-4">
@@ -400,7 +331,6 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
           )}
         </div>
 
-        {/* Cute Peeking Event Characters at Bottom */}
         <PeekingMascots />
       </div>
     </div>

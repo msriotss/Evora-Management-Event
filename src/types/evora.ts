@@ -1,6 +1,8 @@
-export type UserRole = 'peserta' | 'organizer' | 'admin';
+export type UserRole = 'peserta' | 'organizer';
 
 export type EventStatus = 'draft' | 'pending' | 'revision' | 'published';
+
+export type AvatarPose = 'idle' | 'wave' | 'camera' | 'cheer' | 'jump';
 
 export interface TicketTier {
   id: string;
@@ -48,10 +50,14 @@ export interface AvatarConfig {
   hairStyle:
     | 'poni'
     | 'bob'
+    | 'round-bob'
     | 'pigtails'
+    | 'braids'
+    | 'half-up'
     | 'bun'
     | 'parted'
     | 'short'
+    | 'shaggy-boy'
     | 'side-swept'
     | 'curly-afro'
     | 'wavy-long'
@@ -60,7 +66,9 @@ export interface AvatarConfig {
   eyeStyle:
     | 'sparkle'
     | 'big'
+    | 'wide-cute'
     | 'chill'
+    | 'half-lid'
     | 'lashes'
     | 'cat'
     | 'happy'
@@ -71,34 +79,69 @@ export interface AvatarConfig {
   eyebrowStyle: 'soft' | 'thick' | 'raised' | 'flat';
   eyebrowColor: string;
   noseStyle: 'triangle' | 'button' | 'tiny';
-  mouthStyle: 'smile' | 'grin' | 'surprised' | 'cat' | 'cool' | 'cheer' | 'pout' | 'tongue';
+  mouthStyle:
+    | 'smile'
+    | 'sweet-smile'
+    | 'grin'
+    | 'surprised'
+    | 'cat'
+    | 'cat-wink'
+    | 'cool'
+    | 'cheer'
+    | 'pout'
+    | 'tongue';
   makeupStyle: 'none' | 'blush-pink' | 'blush-peach' | 'freckles' | 'pastel-shadow';
-  shirtStyle: 'tee' | 'ribbon-uniform' | 'collar' | 'dress' | 'aloha' | 'hoodie' | 'overall';
+  shirtStyle:
+    | 'tee'
+    | 'ribbon-uniform'
+    | 'sailor-double'
+    | 'collar'
+    | 'dress'
+    | 'apron-dress'
+    | 'striped-coat'
+    | 'checkered-vest'
+    | 'flannel-waist'
+    | 'pinafore'
+    | 'aloha'
+    | 'hoodie'
+    | 'overall';
   shirtColor: string;
   jacketStyle:
     | 'none'
     | 'almet-unj'
     | 'jas-pr'
     | 'cardigan'
+    | 'coat-long'
+    | 'flannel-open'
     | 'denim'
     | 'varsity'
     | 'blazer'
     | 'sweater-vest'
     | 'parka';
   jacketColor: string;
-  shoeStyle: 'sneakers' | 'loafers' | 'maryjane' | 'boots';
+  shoeStyle:
+    | 'sneakers'
+    | 'high-tops'
+    | 'loafers'
+    | 'maryjane'
+    | 'ribbon-flats'
+    | 'boots'
+    | 'ankle-boots';
   shoeColor: string;
   accessory:
     | 'none'
     | 'flower-crown'
+    | 'sun-hat'
     | 'glasses'
+    | 'round-glasses'
     | 'cap'
     | 'headphones'
     | 'ribbon-bow'
     | 'beret'
     | 'cat-ears'
     | 'star-clip'
-    | 'sunglasses';
+    | 'sunglasses'
+    | 'backpack';
 }
 
 export interface UserAccount {

@@ -127,7 +127,7 @@ export const StreakTracker: React.FC<StreakTrackerProps> = ({
                 onClick={onCreateEventClick}
                 className="px-4 py-2.5 rounded-2xl bg-[#377EC0] hover:bg-[#5460AC] text-white text-xs font-extrabold pixel-btn whitespace-nowrap shrink-0 cursor-pointer"
               >
-                + Ikut / Buat Event Panitia
+                + Ikut / Buat Event
               </button>
             </div>
 

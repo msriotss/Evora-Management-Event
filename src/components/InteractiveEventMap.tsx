@@ -38,7 +38,6 @@ interface InteractiveEventMapProps {
   joinedPanitiaEventIds: string[];
   onSelectEventToRegister: (event: EventItem) => void;
   onJoinEventAsPanitia: (event: EventItem) => void;
-  onBecomeOrganizer: () => void;
 }
 
 type TravelModeChoice = 'DRIVING' | 'WALKING' | 'TRANSIT';
@@ -600,7 +599,6 @@ export const InteractiveEventMap: React.FC<InteractiveEventMapProps> = ({
   joinedPanitiaEventIds,
   onSelectEventToRegister,
   onJoinEventAsPanitia,
-  onBecomeOrganizer,
 }) => {
   const [mapMode, setMapMode] = useState<'city' | 'timeline'>('city');
   const [searchQuery, setSearchQuery] = useState('');
@@ -975,7 +973,6 @@ export const InteractiveEventMap: React.FC<InteractiveEventMapProps> = ({
                       {activeEvent.category} · {activeEvent.city}
                     </span>
                     <span className="text-[11px] font-extrabold text-[#12BAAA] tabular-nums inline-flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-[#12BAAA] animate-pulse" />
                       Real-time · {liveTimeLabel} WIB
                     </span>
                   </div>
@@ -1193,21 +1190,6 @@ export const InteractiveEventMap: React.FC<InteractiveEventMapProps> = ({
               </div>
             )}
           </div>
-        </div>
-
-        {/* Subtle CTA for Panitia right below map */}
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 rounded-2xl bg-white/85 border border-[#9FD2D6]/60">
-          <p className="text-xs sm:text-sm font-bold text-slate-600 text-center sm:text-left">
-            Punya acara komunitas, konser, atau workshop?{' '}
-            <strong className="text-slate-900">Tandai titik lokasi acaramu di Google Maps EVORA.</strong>
-          </p>
-          <button
-            type="button"
-            onClick={onBecomeOrganizer}
-            className="px-4 py-2 rounded-xl bg-[#F7891F]/15 hover:bg-[#F7891F]/25 text-[#F7891F] text-xs font-extrabold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-          >
-            Registrasi Jadi Panitia →
-          </button>
         </div>
       </div>
     </section>

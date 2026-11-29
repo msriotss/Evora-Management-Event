@@ -3,17 +3,21 @@ import { getRedirectResult, signOut } from 'firebase/auth';
 import {
   Menu,
   X,
-  ArrowRight,
   MessageCircle,
   Mail,
   Instagram,
   Send,
-  Users,
+  LogIn,
 } from 'lucide-react';
 import { auth } from './lib/firebase';
-import { PENDING_GOOGLE_ROLE_KEY, syncGoogleTokenWithServer } from './lib/auth-client';
+import {
+  PENDING_GOOGLE_ROLE_KEY,
+  buildLocalWelcomeBroadcast,
+  syncGoogleTokenWithServer,
+} from './lib/auth-client';
 import { BackgroundMascots } from './components/BackgroundMascots';
 import { UserRole } from './components/EvoraMascots';
+import { EvoraLogo } from './components/EvoraLogo';
 import { HeroShowcase } from './components/HeroShowcase';
 import { InteractiveEventMap } from './components/InteractiveEventMap';
 import { AuthModal, BroadcastEmailInfo, BroadcastPreviewModal } from './components/AuthModal';
@@ -85,9 +89,13 @@ export default function App() {
         const storedRole = sessionStorage.getItem(PENDING_GOOGLE_ROLE_KEY);
         sessionStorage.removeItem(PENDING_GOOGLE_ROLE_KEY);
         const targetRole: UserRole =
-          storedRole === 'organizer' || storedRole === 'admin' ? storedRole : 'peserta';
+          storedRole === 'organizer' ? 'organizer' : 'peserta';
         const idToken = await result.user.getIdToken();
-        const synced = await syncGoogleTokenWithServer({ idToken, role: targetRole });
+        const synced = await syncGoogleTokenWithServer({
+          idToken,
+          role: targetRole,
+          firebaseUser: result.user,
+        });
         if (!active) return;
         setCurrentUser(synced.user);
         setAuthToken(synced.token);
@@ -227,18 +235,14 @@ export default function App() {
     }
     showToast(
       `Selamat datang, ${user.name}! Masuk sebagai ${
-        user.role === 'peserta'
-          ? 'Peserta'
-          : user.role === 'organizer'
-          ? 'Panitia'
-          : 'Admin Platform'
+        user.role === 'organizer' ? 'Panitia' : 'Peserta'
       }.`
     );
     setTimeout(() => scrollToSection('workspace'), 100);
   };
 
   const handleSendBroadcastEmail = async () => {
-    if (!authToken) {
+    if (!authToken || !currentUser) {
       openAuth('login', 'peserta');
       return;
     }
@@ -250,6 +254,16 @@ export default function App() {
           Authorization: `Bearer ${authToken}`,
         },
       });
+      if (res.status === 404) {
+        setBroadcastPreview(
+          buildLocalWelcomeBroadcast({
+            name: currentUser.name,
+            email: currentUser.email,
+            role: currentUser.role,
+          })
+        );
+        return;
+      }
       const data = (await res.json()) as BroadcastEmailInfo & { error?: string };
       if (!res.ok || !data.previewHtml) {
         showToast(data.error || 'Gagal menyiapkan broadcast email.');
@@ -289,34 +303,18 @@ export default function App() {
         ? prev.completedDailyGoals
         : [...prev.completedDailyGoals, 'goal-panitia'],
     }));
-    showToast('Event diajukan ke Admin & Streak Panitia bulan ini +1!');
+    showToast('Event diterbitkan ke Google Maps & Streak Panitia bulan ini +1!');
   };
 
   const handleResubmitEvent = (eventId: string, updatedTitle: string) => {
     setEvents((prev) =>
       prev.map((ev) =>
         ev.id === eventId
-          ? { ...ev, title: updatedTitle, status: 'pending', revisionNote: undefined }
+          ? { ...ev, title: updatedTitle, status: 'published', revisionNote: undefined }
           : ev
       )
     );
-    showToast('Revisi disimpan dan event diajukan ulang ke Admin.');
-  };
-
-  const handleAdminApprove = (eventId: string) => {
-    setEvents((prev) =>
-      prev.map((ev) => (ev.id === eventId ? { ...ev, status: 'published' } : ev))
-    );
-    showToast('Event disetujui dan langsung tampil di Google Maps!');
-  };
-
-  const handleAdminReject = (eventId: string, note: string) => {
-    setEvents((prev) =>
-      prev.map((ev) =>
-        ev.id === eventId ? { ...ev, status: 'revision', revisionNote: note } : ev
-      )
-    );
-    showToast('Catatan revisi dikirim ke Panitia.');
+    showToast('Perubahan disimpan dan event tayang di Google Maps.');
   };
 
   const handleCheckInOrder = (orderId: string) => {
@@ -402,9 +400,9 @@ export default function App() {
         </div>
       )}
 
-      {/* TOP BAR (Logo EVORA + Main Blue #377EC0 Theme + Live Avatar Icon) */}
-      <header className="sticky top-0 z-40 bg-[#E8F5FA]/90 backdrop-blur-md border-b-2 border-[#9FD2D6]/70">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+      {/* TOP BAR (3-Zone Clean Contract with EvoraLogo) */}
+      <header className="sticky top-0 z-40 bg-[#E8F5FA]/95 backdrop-blur-md border-b border-[#9FD2D6]/70">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
           <a
             href="#top"
             onClick={(e) => {
@@ -412,14 +410,10 @@ export default function App() {
               setActivePage('home');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="inline-flex items-center px-2.5 py-1 rounded-2xl bg-white border-2 border-[#9FD2D6] shadow-[0_3px_0_rgba(55,126,192,0.18)] hover:scale-[1.02] transition-transform shrink-0"
+            className="inline-flex items-center hover:opacity-90 transition-opacity shrink-0"
             aria-label="EVORA Beranda"
           >
-            <img
-              src="/evora-logo.png"
-              alt="Logo EVORA"
-              className="h-8 sm:h-9 w-auto object-contain"
-            />
+            <EvoraLogo size="sm" />
           </a>
 
           <nav
@@ -442,10 +436,10 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => scrollToSection('daftar-panitia')}
+              onClick={() => scrollToSection('alur-kerja')}
               className="hover:text-[#377EC0] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Daftar Panitia
+              Alur EVORA
             </button>
             <button
               type="button"
@@ -480,7 +474,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => scrollToSection('workspace')}
-                className="px-4 py-2 text-xs sm:text-sm font-extrabold text-white bg-[#377EC0] hover:bg-[#5460AC] rounded-xl shadow-[0_3px_0_#1E4E7E] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-4 py-2 text-xs sm:text-sm font-extrabold text-white bg-[#377EC0] hover:bg-[#5460AC] rounded-xl pixel-btn whitespace-nowrap shrink-0 cursor-pointer max-w-[160px] truncate"
               >
                 {currentUser.name}
               </button>
@@ -488,9 +482,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => openAuth('login', 'peserta')}
-                className="px-5 py-2 text-xs sm:text-sm font-extrabold text-white bg-[#377EC0] hover:bg-[#5460AC] rounded-xl shadow-[0_3px_0_#1E4E7E] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-4 py-2 text-xs sm:text-sm font-extrabold text-white bg-[#377EC0] hover:bg-[#5460AC] rounded-xl pixel-btn whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Masuk
+                Sign In / Sign Up
               </button>
             )}
 
@@ -523,10 +517,10 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => scrollToSection('daftar-panitia')}
+              onClick={() => scrollToSection('alur-kerja')}
               className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-extrabold text-slate-700 hover:bg-[#E8F5FA]"
             >
-              Daftar Jadi Panitia
+              Alur EVORA
             </button>
             <button
               type="button"
@@ -562,7 +556,7 @@ export default function App() {
           />
         ) : (
           <>
-            {/* 1. BAR AWAL PENGGUNA & KHUSUS PENYELENGGARA */}
+            {/* 1. BAR AKUN PENGGUNA (Clean Sign In / Sign Up Only) */}
             {currentUser ? (
               <RoleDashboards
                 currentUser={currentUser}
@@ -580,8 +574,6 @@ export default function App() {
                 }}
                 onSubmitNewEvent={handleSubmitNewEvent}
                 onResubmitEvent={handleResubmitEvent}
-                onAdminApprove={handleAdminApprove}
-                onAdminReject={handleAdminReject}
                 onCheckInOrder={handleCheckInOrder}
                 onToggleReminder={handleToggleReminder}
                 onSubmitFeedback={handleSubmitFeedback}
@@ -589,14 +581,14 @@ export default function App() {
                 onSendBroadcast={handleSendBroadcastEmail}
               />
             ) : (
-              <section id="daftar-panitia" className="pt-5 pb-2">
+              <section className="pt-5 pb-1">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                  <div className="bg-white/95 backdrop-blur-md rounded-[28px] p-4 sm:px-6 sm:py-4 pixel-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div className="bg-white/95 backdrop-blur-md rounded-[26px] p-4 sm:px-6 sm:py-3.5 pixel-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3.5">
                       <button
                         type="button"
                         onClick={openProfilePage}
-                        className="w-12 h-12 rounded-2xl bg-[#E8F5FA] border-2 border-[#9FD2D6] flex items-center justify-center shrink-0 overflow-hidden cursor-pointer hover:scale-105 transition-transform"
+                        className="w-11 h-11 rounded-2xl bg-[#E8F5FA] border border-[#9FD2D6] flex items-center justify-center shrink-0 overflow-hidden cursor-pointer hover:scale-105 transition-transform"
                         title="Lihat Profil Avatar"
                       >
                         <ChibiAvatar
@@ -604,37 +596,27 @@ export default function App() {
                           mode="head"
                           emptyProfile
                           softShadow={false}
-                          className="w-11 h-11"
+                          className="w-10 h-10"
                         />
                       </button>
                       <div>
                         <p className="text-xs sm:text-sm font-extrabold text-[#0F2347]">
-                          Tamu (Belum Sign In / Sign Up)
+                          Selamat datang di EVORA
                         </p>
-                        <p className="text-[11px] sm:text-xs font-bold text-[#377EC0]">
-                          Khusus Penyelenggara & Komunitas · Daftar manual & ikut kepanitiaan untuk menyalakan api streak!
+                        <p className="text-[11px] sm:text-xs font-semibold text-slate-500">
+                          Masuk atau daftar sebagai Peserta maupun Panitia untuk kustom avatar & menyalakan api streak.
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => openAuth('register', 'organizer')}
-                        className="px-4 py-2.5 rounded-xl bg-[#377EC0] hover:bg-[#5460AC] text-white text-xs font-extrabold inline-flex items-center gap-1.5 pixel-btn cursor-pointer"
-                      >
-                        <Users className="w-3.5 h-3.5 text-[#FBDF54]" />
-                        Registrasi Akun Panitia
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openAuth('login', 'peserta')}
-                        className="px-4 py-2.5 rounded-xl bg-[#E8F5FA] hover:bg-[#9FD2D6]/50 text-[#377EC0] border border-[#9FD2D6] text-xs font-extrabold cursor-pointer transition-colors"
-                      >
-                        Sign In / Sign Up
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openAuth('login', 'peserta')}
+                      className="px-5 py-2.5 rounded-xl bg-[#377EC0] hover:bg-[#5460AC] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 pixel-btn whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <LogIn className="w-3.5 h-3.5 text-[#FBDF54]" />
+                      Sign In / Sign Up
+                    </button>
                   </div>
                 </div>
               </section>
@@ -660,7 +642,6 @@ export default function App() {
               joinedPanitiaEventIds={joinedPanitiaEventIds}
               onSelectEventToRegister={(ev) => setCheckoutEvent(ev)}
               onJoinEventAsPanitia={handleJoinEventAsPanitia}
-              onBecomeOrganizer={() => openAuth('register', 'organizer')}
             />
 
             {/* 4. STREAK PANITIA BULANAN & KALENDER */}
@@ -690,12 +671,10 @@ export default function App() {
       <footer className="relative z-10 border-t-2 border-[#9FD2D6]/60 bg-white/90 backdrop-blur-md py-6">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3 text-center md:text-left">
-              <img
-                src="/evora-logo.png"
-                alt="Logo EVORA"
-                className="hidden sm:block h-10 w-auto object-contain shrink-0"
-              />
+            <div className="flex items-center gap-3.5 text-center md:text-left">
+              <div className="hidden sm:block shrink-0">
+                <EvoraLogo size="sm" showWordmark={false} />
+              </div>
               <div>
                 <p className="font-pixel text-lg text-[#0F2347]">
                   Muhammad Satrio Wibisono

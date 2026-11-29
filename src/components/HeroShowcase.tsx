@@ -4,7 +4,6 @@ import {
   Calendar,
   ArrowRight,
   Compass,
-  Users,
   Flame,
   Gamepad2,
   Snowflake,
@@ -57,7 +56,6 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
     }, 820);
   };
 
-  // Trigger camera flash + personalized greeting when entering website while authenticated or upon login
   useEffect(() => {
     if (!isAuthenticated) {
       setFlashActive(false);
@@ -81,43 +79,33 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
     : 'Yuk Sign In / Sign Up untuk buka avatarmu!';
 
   return (
-    <section className="pt-6 pb-8 md:pt-10 md:pb-14 relative overflow-hidden">
+    <section className="pt-8 pb-10 md:pt-12 md:pb-16 relative overflow-hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* LEFT: Bold Pixel + Blue Value Proposition (Always stays above layered phones) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* LEFT: Clean Pixel + Blue Value Proposition */}
           <div className="lg:col-span-6 relative z-30 space-y-5 text-center lg:text-left">
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
-              <div className="inline-flex items-center px-3 py-1.5 rounded-2xl bg-white border-2 border-[#9FD2D6] shadow-[0_4px_0_rgba(55,126,192,0.16)]">
-                <img
-                  src="/evora-logo.png"
-                  alt="Logo EVORA"
-                  className="h-8 w-auto object-contain"
-                />
-              </div>
-
-              <div className="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide uppercase text-[#0F2347] bg-white/90 px-3.5 py-2 rounded-2xl border-2 border-[#9FD2D6] shadow-xs">
-                {isFrozen ? (
-                  <Snowflake className="w-4 h-4 text-[#377EC0]" />
-                ) : (
-                  <Flame className="w-4 h-4 text-[#F7891F] fill-[#F7891F]" />
-                )}
-                <span>
-                  {isFrozen
-                    ? 'Api Beku · Daftar & Ikut Panitia'
-                    : `Api Menyala · ${streakDays} Hari · ${monthlyHosted} Event`}
-                </span>
-              </div>
+            <div className="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide uppercase text-[#0F2347] bg-white/95 px-3.5 py-2 rounded-2xl border-2 border-[#9FD2D6] shadow-xs">
+              {isFrozen ? (
+                <Snowflake className="w-4 h-4 text-[#377EC0]" />
+              ) : (
+                <Flame className="w-4 h-4 text-[#F7891F] fill-[#F7891F]" />
+              )}
+              <span>
+                {isFrozen
+                  ? 'Api Beku · Daftar & Ikut Panitia'
+                  : `Api Menyala · ${streakDays} Hari · ${monthlyHosted} Event`}
+              </span>
             </div>
 
             <h1 className="font-pixel hero-text-stroke text-4xl sm:text-5xl lg:text-[54px] text-[#377EC0] tracking-tight leading-[1.1] text-balance">
               Temukan event seru, pantau jadwal, & kejar streak panitiamu!
             </h1>
 
-            <p className="text-sm sm:text-base font-bold text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
-              Eksplorasi lokasi konser, festival, dan workshop di Google Maps secara real-time, atur avatar panitia kustommu, dan nyalakan api streak saat ikut kepanitiaan.
+            <p className="text-sm sm:text-base font-semibold text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
+              Eksplorasi lokasi konser, festival, dan workshop di Google Maps secara real-time, racik avatar chibi kustommu, dan mainkan EVORA Quest.
             </p>
 
-            {/* Primary + Secondary Actions */}
+            {/* Primary Actions — Clean & Focused (Sign In / Sign Up instead of separate Panitia button) */}
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
               <button
                 type="button"
@@ -130,34 +118,34 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
 
               <button
                 type="button"
-                onClick={() => onOpenAuth('register', 'organizer')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-white hover:bg-[#E8F5FA] text-[#377EC0] text-sm font-extrabold rounded-2xl border-2 border-[#9FD2D6] shadow-[0_4px_0_#9FD2D6] active:translate-y-[2px] transition-all whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Users className="w-4 h-4 text-[#12BAAA]" />
-                Daftar Panitia
-              </button>
-
-              <button
-                type="button"
                 onClick={onOpenGame}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-[#FBDF54] hover:bg-[#F7891F] hover:text-white text-[#0F2347] text-sm font-extrabold rounded-2xl border-2 border-[#F7891F]/60 shadow-[0_4px_0_#D97706] active:translate-y-[2px] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#FBDF54] hover:bg-[#F7891F] hover:text-white text-[#0F2347] text-sm font-extrabold rounded-2xl border-2 border-[#F7891F]/60 shadow-[0_4px_0_#D97706] active:translate-y-[2px] transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Gamepad2 className="w-4 h-4" />
                 Main Quest
               </button>
+
+              {!isAuthenticated && (
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('login', 'peserta')}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-white hover:bg-[#E8F5FA] text-[#377EC0] text-sm font-extrabold rounded-2xl border-2 border-[#9FD2D6] shadow-[0_4px_0_#9FD2D6] active:translate-y-[2px] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <LogIn className="w-4 h-4" />
+                  Sign In / Sign Up
+                </button>
+              )}
             </div>
           </div>
 
           {/* RIGHT: Clean Contained 3-Phone Layered Stack + Camera Entry Avatar */}
           <div className="lg:col-span-6 relative z-10">
-            <div className="relative mx-auto w-full max-w-[490px] h-[410px] sm:h-[445px] flex items-center justify-center">
-              {/* Soft Sky & Meadow Horizon */}
+            <div className="relative mx-auto w-full max-w-[490px] h-[400px] sm:h-[435px] flex items-center justify-center">
               <div
-                className="absolute inset-x-0 bottom-0 h-28 rounded-[36px] bg-gradient-to-t from-[#9FD2D6]/60 via-[#E8F5FA]/50 to-transparent pointer-events-none"
+                className="absolute inset-x-0 bottom-0 h-28 rounded-[36px] bg-gradient-to-t from-[#9FD2D6]/50 via-[#E8F5FA]/40 to-transparent pointer-events-none"
                 aria-hidden="true"
               />
 
-              {/* Brief Photographic Flash Glow Overlay on the Stage */}
               {isAuthenticated && flashActive && (
                 <div
                   key={`flash-${snapCount}`}
@@ -166,7 +154,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 />
               )}
 
-              {/* Speech Bubble Chat above Avatar Phone (Desktop/Tablet) */}
+              {/* Speech Bubble Chat above Avatar Phone */}
               <div
                 key={`bubble-${snapCount}-${displayName}-${isAuthenticated}`}
                 className="hidden sm:flex flex-col items-start absolute top-0 left-0 z-40 max-w-[240px] bg-white rounded-2xl px-3.5 py-2.5 shadow-xl shadow-[#377EC0]/20 border-2 border-[#377EC0] bubble-pop"
@@ -208,14 +196,13 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 <p className="text-[10px] font-bold text-slate-600 mt-0.5 leading-snug">
                   {speechSub}
                 </p>
-                {/* Bubble tail pointing down toward Phone 1 avatar */}
                 <div
                   className="absolute -bottom-2 left-10 w-3.5 h-3.5 bg-white border-r-2 border-b-2 border-[#377EC0] rotate-45"
                   aria-hidden="true"
                 />
               </div>
 
-              {/* PHONE 1 (Layer Back-Left, z-10 — cleanly confined inside right column) */}
+              {/* PHONE 1 */}
               <div
                 role="button"
                 tabIndex={0}
@@ -256,7 +243,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
 
                 <div className="space-y-1">
                   <div className="w-full py-1.5 rounded-xl bg-[#377EC0] text-white text-[10px] font-extrabold text-center">
-                    {isAuthenticated ? 'Edit Avatar' : 'Masuk / Daftar'}
+                    {isAuthenticated ? 'Edit Avatar' : 'Sign In / Sign Up'}
                   </div>
                   <p className="text-[9px] text-center text-[#12BAAA] font-extrabold">
                     {isAuthenticated
@@ -268,7 +255,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 </div>
               </div>
 
-              {/* PHONE 2 (Layer Center, z-20 — Winding Quest & Adventure Path) */}
+              {/* PHONE 2 */}
               <button
                 type="button"
                 onClick={onOpenGame}
@@ -293,7 +280,6 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                     </span>
                   </div>
 
-                  {/* Winding Path SVG */}
                   <svg viewBox="0 0 180 220" className="w-full h-44 my-auto" aria-hidden="true">
                     <path
                       d="M 40 200 C 120 180, 30 130, 110 100 C 170 75, 50 40, 100 15"
@@ -326,7 +312,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 </div>
               </button>
 
-              {/* PHONE 3 (Layer Front-Right, z-30 — Nearest Venue & Google Maps) */}
+              {/* PHONE 3 */}
               <button
                 type="button"
                 onClick={onExploreMap}
@@ -369,7 +355,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
               </button>
             </div>
 
-            {/* Mobile Avatar Card + Greeting Bubble */}
+            {/* Mobile Avatar Card */}
             <div className="sm:hidden mt-4 bg-white/95 rounded-[26px] p-3.5 shadow-lg shadow-[#377EC0]/15 border border-[#9FD2D6] flex items-center gap-3">
               <button
                 type="button"
